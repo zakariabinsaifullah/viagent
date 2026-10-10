@@ -550,7 +550,7 @@ class OAuth {
 				'level'       => Policy::READ,
 				'draft_only'  => true,
 				'label'       => __( 'Read only', 'viagent' ),
-				'description' => __( 'Look at posts, pages, media and settings. Cannot change anything.', 'viagent' ),
+				'description' => __( 'Look at posts, pages, media and comments. Cannot change anything.', 'viagent' ),
 			),
 		);
 		if ( current_user_can( 'edit_posts' ) ) {
@@ -569,12 +569,12 @@ class OAuth {
 				'description' => __( 'Publish, edit and trash content, and moderate comments.', 'viagent' ),
 			);
 		}
-		if ( current_user_can( 'manage_options' ) ) {
+		if ( class_exists( 'WooCommerce' ) && current_user_can( 'edit_shop_orders' ) ) {
 			$options['admin'] = array(
 				'level'       => Policy::ADMIN,
 				'draft_only'  => false,
-				'label'       => __( 'Site manager', 'viagent' ),
-				'description' => __( 'Everything above plus menus and basic site settings, and a read-only view of plugins, themes and users. Never site administration.', 'viagent' ),
+				'label'       => __( 'Store manager', 'viagent' ),
+				'description' => __( 'Everything above plus WooCommerce orders, coupons and store reports.', 'viagent' ),
 			);
 		}
 		return $options;

@@ -21,17 +21,12 @@ class Abilities {
 	 */
 	public static function register_categories() {
 		$categories = array(
-			'viagent-site'        => array( __( 'Site', 'viagent' ), __( 'Site information and search.', 'viagent' ) ),
-			'viagent-content'     => array( __( 'Content', 'viagent' ), __( 'Posts, pages and custom post types.', 'viagent' ) ),
-			'viagent-blocks'      => array( __( 'Blocks & patterns', 'viagent' ), __( 'Block types and patterns for building layouts.', 'viagent' ) ),
-			'viagent-taxonomies'  => array( __( 'Categories & tags', 'viagent' ), __( 'Categories, tags and custom taxonomies.', 'viagent' ) ),
-			'viagent-media'       => array( __( 'Media', 'viagent' ), __( 'Images, documents and other uploads.', 'viagent' ) ),
-			'viagent-comments'    => array( __( 'Comments', 'viagent' ), __( 'Reading, replying to and moderating comments.', 'viagent' ) ),
-			'viagent-users'       => array( __( 'Users', 'viagent' ), __( 'User accounts and profiles (read only).', 'viagent' ) ),
-			'viagent-menus'       => array( __( 'Menus', 'viagent' ), __( 'Navigation menus.', 'viagent' ) ),
-			'viagent-settings'    => array( __( 'Settings', 'viagent' ), __( 'General, reading and discussion settings.', 'viagent' ) ),
-			'viagent-extensions'  => array( __( 'Plugins & themes', 'viagent' ), __( 'Installed plugins and themes (read only).', 'viagent' ) ),
-			'viagent-diagnostics' => array( __( 'Diagnostics', 'viagent' ), __( 'Site health overview.', 'viagent' ) ),
+			'viagent-site'       => array( __( 'Site', 'viagent' ), __( 'Site information and search.', 'viagent' ) ),
+			'viagent-content'    => array( __( 'Content', 'viagent' ), __( 'Posts, pages and custom post types.', 'viagent' ) ),
+			'viagent-blocks'     => array( __( 'Blocks & patterns', 'viagent' ), __( 'Block types and patterns for building layouts.', 'viagent' ) ),
+			'viagent-taxonomies' => array( __( 'Categories & tags', 'viagent' ), __( 'Categories, tags and custom taxonomies.', 'viagent' ) ),
+			'viagent-media'      => array( __( 'Media', 'viagent' ), __( 'Images, documents and other uploads.', 'viagent' ) ),
+			'viagent-comments'   => array( __( 'Comments', 'viagent' ), __( 'Reading, replying to and moderating comments.', 'viagent' ) ),
 		);
 
 		foreach ( $categories as $slug => $data ) {
@@ -55,12 +50,7 @@ class Abilities {
 		Taxonomies::register();
 		Media::register();
 		Comments::register();
-		Users::register();
-		Menus::register();
-		Settings::register();
-		Extensions::register();
 		Meta::register();
-		Diagnostics::register();
 	}
 
 	/**

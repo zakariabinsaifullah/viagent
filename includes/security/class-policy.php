@@ -1,8 +1,8 @@
 <?php
 /**
  * Access levels and safety rules: draft-only mode, permanent deletes,
- * per-tool switches, rate limits, the kill switch, and the capability guard
- * that keeps AI connections away from site administration.
+ * per-tool switches, rate limits, the kill switch, and the capability
+ * ceiling that keeps AI connections away from site administration.
  *
  * @package Viagent
  */
@@ -36,11 +36,19 @@ class Policy {
 	const PRIVATE_STATUSES = array( 'draft', 'pending', 'auto-draft' );
 
 	/**
-	 * Capabilities an AI connection can never use, whatever the connected
-	 * user's role (administrators and super admins included). Site
-	 * administration stays with people in the WordPress dashboard.
+	 * Capabilities an AI connection can never use, even if a site has granted
+	 * them to the Editor or Shop manager role. Site administration stays with
+	 * people in the WordPress dashboard.
 	 */
 	const BLOCKED_CAPS = array(
+		// Site settings, appearance and the dashboard.
+		'manage_options',
+		'edit_theme_options',
+		'customize',
+		'edit_dashboard',
+		'list_users',
+		'manage_woocommerce',
+		'create_customers',
 		// Plugins and themes.
 		'install_plugins',
 		'activate_plugins',
@@ -131,15 +139,25 @@ class Policy {
 	private static $guarded_user = 0;
 
 	/**
-	 * Applies the capability guard to the user an AI connection acts as, for
-	 * the rest of the current request.
+	 * Capabilities an AI connection may use, keyed by name (cached per request).
+	 *
+	 * @var array<string,bool>|null
+	 */
+	private static $allowed_caps = null;
+
+	/**
+	 * Applies the capability ceiling to the user an AI connection acts as, for
+	 * the rest of the current request. The connection can then never do more
+	 * than an Editor (plus WooCommerce store capabilities), and never more
+	 * than the user's own role allows, even if the user is an administrator.
 	 *
 	 * @param int $user_id User ID.
 	 */
 	public static function guard_connection_user( $user_id ) {
 		self::$guarded_user = (int) $user_id;
+		self::$allowed_caps = null;
 		// map_meta_cap also applies to super admins, unlike user_has_cap.
-		add_filter( 'map_meta_cap', array( self::class, 'block_admin_caps' ), PHP_INT_MAX, 4 );
+		add_filter( 'map_meta_cap', array( self::class, 'limit_caps' ), PHP_INT_MAX, 4 );
 		add_filter( 'pre_update_option', array( self::class, 'block_protected_option' ), PHP_INT_MAX, 3 );
 		add_filter( 'update_user_metadata', array( self::class, 'block_role_meta' ), PHP_INT_MAX, 3 );
 		add_filter( 'add_user_metadata', array( self::class, 'block_role_meta' ), PHP_INT_MAX, 3 );
@@ -149,16 +167,60 @@ class Policy {
 	}
 
 	/**
-	 * Denies administrative capabilities to the guarded user.
+	 * Capabilities an AI connection may use: those of the Editor role, plus
+	 * the product, order and coupon capabilities of the Shop manager role when
+	 * WooCommerce is active, minus BLOCKED_CAPS.
+	 *
+	 * @return array<string,bool>
+	 */
+	public static function allowed_caps() {
+		if ( null !== self::$allowed_caps ) {
+			return self::$allowed_caps;
+		}
+
+		$allowed = array(
+			'read'  => true,
+			'exist' => true,
+		);
+		$editor  = get_role( 'editor' );
+		if ( $editor ) {
+			$allowed = array_merge( $allowed, array_filter( $editor->capabilities ) );
+		}
+
+		$shop_manager = class_exists( 'WooCommerce' ) ? get_role( 'shop_manager' ) : null;
+		if ( $shop_manager ) {
+			foreach ( array_keys( array_filter( $shop_manager->capabilities ) ) as $cap ) {
+				if ( preg_match( '/(^|_)(products?|product_terms|shop_orders?|shop_order_terms|shop_coupons?|shop_coupon_terms)$/', $cap ) || 'view_woocommerce_reports' === $cap ) {
+					$allowed[ $cap ] = true;
+				}
+			}
+		}
+
+		self::$allowed_caps = array_diff_key( $allowed, array_flip( self::BLOCKED_CAPS ) );
+		return self::$allowed_caps;
+	}
+
+	/**
+	 * Denies the guarded user every capability outside allowed_caps().
 	 *
 	 * @param string[] $caps    Primitive capabilities required.
 	 * @param string   $cap     Capability being checked.
 	 * @param int      $user_id User ID.
 	 * @return string[]
 	 */
-	public static function block_admin_caps( $caps, $cap, $user_id ) {
-		if ( self::$guarded_user && (int) $user_id === self::$guarded_user && array_intersect( array_merge( array( $cap ), (array) $caps ), self::BLOCKED_CAPS ) ) {
+	public static function limit_caps( $caps, $cap, $user_id ) {
+		if ( ! self::$guarded_user || (int) $user_id !== self::$guarded_user ) {
+			return $caps;
+		}
+		if ( in_array( $cap, self::BLOCKED_CAPS, true ) ) {
 			return array( 'do_not_allow' );
+		}
+		// Every primitive capability the check resolves to must be on the allowlist.
+		$allowed = self::allowed_caps();
+		foreach ( (array) $caps as $required ) {
+			if ( ! isset( $allowed[ $required ] ) ) {
+				return array( 'do_not_allow' );
+			}
 		}
 		return $caps;
 	}
@@ -219,7 +281,7 @@ class Policy {
 		return array(
 			self::READ    => __( 'Read only', 'viagent' ),
 			self::CONTENT => __( 'Content editor', 'viagent' ),
-			self::ADMIN   => __( 'Site manager', 'viagent' ),
+			self::ADMIN   => __( 'Store manager', 'viagent' ),
 		);
 	}
 

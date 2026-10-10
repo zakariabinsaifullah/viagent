@@ -149,18 +149,6 @@ class Prompts {
 						. '4. Wait for my confirmation before approving, marking spam or posting replies.';
 				},
 			),
-			'site_health_check'    => array(
-				'title'       => __( 'Site health check', 'viagent' ),
-				'description' => __( 'A plain-language report on updates, versions and technical health.', 'viagent' ),
-				'arguments'   => array(),
-				'requires'    => array( 'get_site_health', 'list_plugins' ),
-				'build'       => static function () {
-					return "Check the technical health of my WordPress site and explain it in plain language.\n"
-						. "1. Use get_site_health and list_plugins.\n"
-						. "2. Tell me what needs attention (updates, inactive plugins I could remove, debug settings, HTTPS), ordered by importance.\n"
-						. '3. Don\'t change anything; tell me what you recommend and why.';
-				},
-			),
 			'store_report'         => array(
 				'title'       => __( 'Store report', 'viagent' ),
 				'description' => __( 'Sales, orders to handle and stock issues for your WooCommerce store.', 'viagent' ),
@@ -192,22 +180,6 @@ class Prompts {
 						$text .= "3. If an image URL was given, upload it with upload_media_from_url and use it as image_id.\n";
 					}
 					return $text . 'Reply with the product name, price and edit link. Do not publish.';
-				},
-			),
-			'form_submissions'     => array(
-				'title'       => __( 'Summarize form submissions', 'viagent' ),
-				'description' => __( 'Reads recent form entries and summarizes what people are asking for.', 'viagent' ),
-				'arguments'   => array(
-					'form' => array( __( 'Form name (optional, default: all forms with entries).', 'viagent' ), false ),
-				),
-				'requires'    => array( 'list_forms', 'list_form_entries' ),
-				'build'       => static function ( $args ) {
-					$which = ! empty( $args['form'] ) ? "the form \"{$args['form']}\"" : 'every form that has entries';
-					return "Summarize recent submissions for {$which} on my WordPress site.\n"
-						. "1. Use list_forms to find the form(s), then list_form_entries (latest 50).\n"
-						. "2. Group the submissions by topic, count them, and quote a few representative messages (leave out email addresses and phone numbers).\n"
-						. "3. Point out anything urgent or that needs a reply, and suggest improvements to the form or website based on what people ask.\n"
-						. '4. Don\'t contact anyone or change anything.';
 				},
 			),
 		);

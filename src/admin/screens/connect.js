@@ -39,7 +39,7 @@ const ACCESS = [
 		id: 'read',
 		title: __( 'Read only', 'viagent' ),
 		description: __(
-			'Can look at your posts, pages, media and settings. Cannot change anything.',
+			'Can look at your posts, pages, media and comments. Cannot change anything.',
 			'viagent'
 		),
 		example: __( '“Summarize my latest posts”', 'viagent' ),
@@ -56,12 +56,13 @@ const ACCESS = [
 	},
 	{
 		id: 'admin',
-		title: __( 'Site manager', 'viagent' ),
+		title: __( 'Store manager', 'viagent' ),
 		description: __(
-			'Everything above plus menus and basic site settings, and a read-only view of plugins, themes and users. Never site administration.',
+			'Everything above plus WooCommerce orders, coupons and store reports.',
 			'viagent'
 		),
-		example: __( '“Set my Contact page as the homepage”', 'viagent' ),
+		example: __( '“Which orders still need to be shipped?”', 'viagent' ),
+		store: true,
 	},
 ];
 
@@ -444,7 +445,9 @@ function ChooseAccess( { client, onBack, onCreated } ) {
 				role="group"
 				aria-label={ __( 'Access level', 'viagent' ) }
 			>
-				{ ACCESS.map( ( option ) => (
+				{ ACCESS.filter(
+					( option ) => ! option.store || settings.store
+				).map( ( option ) => (
 					<button
 						key={ option.id }
 						type="button"
@@ -512,7 +515,7 @@ function ChooseAccess( { client, onBack, onCreated } ) {
 				{ sprintf(
 					/* translators: %s: user display name */
 					__(
-						'The AI will act as you (%s), so it can never do more than your own account can. Site administration (plugins, themes, users, updates) is always blocked for AI apps.',
+						'The AI will act as you (%s) with at most Editor-level access, even if you are an administrator. It can never manage plugins, themes, users or settings.',
 						'viagent'
 					),
 					settings.user

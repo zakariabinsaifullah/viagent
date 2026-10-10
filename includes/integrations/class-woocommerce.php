@@ -1,10 +1,10 @@
 <?php
 /**
- * WooCommerce tools: store overview, products, orders, coupons and customers.
+ * WooCommerce tools: store overview, products, orders and coupons.
  *
  * Products follow the same safety rules as posts (draft-only mode, trash,
- * undo). Orders, coupons and customers contain business and personal data,
- * so they need the Site manager level.
+ * undo). Orders and coupons contain business data, so they need the Store
+ * manager level.
  *
  * @package Viagent
  */
@@ -52,7 +52,7 @@ class WooCommerce {
 			self::CATEGORY,
 			array(
 				'label'       => __( 'WooCommerce', 'viagent' ),
-				'description' => __( 'Products, orders, coupons and customers.', 'viagent' ),
+				'description' => __( 'Products, orders and coupons.', 'viagent' ),
 			)
 		);
 	}
@@ -77,7 +77,7 @@ class WooCommerce {
 	 */
 	public static function instructions( $lines ) {
 		$lines[] = sprintf(
-			'This site runs WooCommerce (currency %s). Use the product tools (list_products, create_product, update_product…) for products — not create_post — and the order, coupon and customer tools for store data. Prices are decimal strings such as "19.99".',
+			'This site runs WooCommerce (currency %s). Use the product tools (list_products, create_product, update_product…) for products — not create_post — and the order and coupon tools for store data. Prices are decimal strings such as "19.99".',
 			get_woocommerce_currency()
 		);
 		return $lines;
@@ -353,19 +353,6 @@ class WooCommerce {
 				'meta'        => Abilities::write_meta( Policy::ADMIN ),
 			)
 		);
-
-		Abilities::add(
-			'list-customers',
-			array(
-				'category'    => self::CATEGORY,
-				'label'       => __( 'List customers', 'viagent' ),
-				'description' => __( 'Lists customer accounts with order count and total spent.', 'viagent' ),
-				'input'       => array_merge( array( 'search' => array( 'type' => 'string' ) ), Abilities::paging() ),
-				'execute'     => array( self::class, 'list_customers' ),
-				'permission'  => 'list_users',
-				'meta'        => Abilities::read_meta( Policy::ADMIN ),
-			)
-		);
 	}
 
 	/**
@@ -440,6 +427,7 @@ class WooCommerce {
 
 		$recent  = wc_get_orders(
 			array(
+				'type'         => 'shop_order',
 				'status'       => array( 'wc-processing', 'wc-completed' ),
 				'date_created' => '>=' . gmdate( 'Y-m-d', time() - 30 * DAY_IN_SECONDS ),
 				'limit'        => 500,
@@ -837,6 +825,7 @@ class WooCommerce {
 	 */
 	public static function list_orders( $input ) {
 		$args = array(
+			'type'     => 'shop_order',
 			'limit'    => (int) ( $input['per_page'] ?? 20 ),
 			'page'     => (int) ( $input['page'] ?? 1 ),
 			'paginate' => true,
@@ -1046,41 +1035,6 @@ class WooCommerce {
 	}
 
 	/**
-	 * Lists customers.
-	 *
-	 * @param array $input Input.
-	 * @return array
-	 */
-	public static function list_customers( $input ) {
-		$args = array(
-			'role'        => 'customer',
-			'number'      => (int) ( $input['per_page'] ?? 20 ),
-			'paged'       => (int) ( $input['page'] ?? 1 ),
-			'count_total' => true,
-		);
-		if ( ! empty( $input['search'] ) ) {
-			$args['search'] = '*' . $input['search'] . '*';
-		}
-		$query = new \WP_User_Query( $args );
-
-		$items = array();
-		foreach ( $query->get_results() as $user ) {
-			$customer = new \WC_Customer( $user->ID );
-			$items[]  = array(
-				'id'          => $user->ID,
-				'name'        => trim( $customer->get_first_name() . ' ' . $customer->get_last_name() ) ?: $user->display_name, // phpcs:ignore Universal.Operators.DisallowShortTernary.Found
-				'email'       => $customer->get_email(),
-				'orders'      => $customer->get_order_count(),
-				'total_spent' => $customer->get_total_spent(),
-			);
-		}
-		return array(
-			'total' => (int) $query->get_total(),
-			'items' => $items,
-		);
-	}
-
-	/**
 	 * Undo handlers for store changes.
 	 *
 	 * @param mixed $result Result from earlier handlers.
@@ -1157,7 +1111,6 @@ class WooCommerce {
 				'add_order_note'      => __( 'Add notes to orders, optionally emailed to the customer.', 'viagent' ),
 				'list_coupons'        => __( 'Browse discount coupons.', 'viagent' ),
 				'create_coupon'       => __( 'Create discount coupons.', 'viagent' ),
-				'list_customers'      => __( 'See customers and what they have spent.', 'viagent' ),
 			)
 		);
 	}

@@ -4,7 +4,7 @@ Tags: mcp, ai, ai agent, chatgpt, claude
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,30 +37,28 @@ Claude (Claude.ai, Claude Desktop and Claude Code), ChatGPT, Cursor, VS Code wit
 * **Media library** – upload images from a link, write alt text and captions, set featured images.
 * **Categories, tags and custom taxonomies.**
 * **Comments** – read, reply and moderate.
-* **Menus and basic site settings** (title, tagline, homepage, timezone, comments), plus a read-only view of users, plugins and themes (with the Site manager level).
-* **Site health** – a read-only technical overview (versions, pending updates, HTTPS, cron).
 
 = Integrations with popular plugins =
 
 Extra tools appear automatically when these plugins are active:
 
-* **WooCommerce** – store overview, products (prices, stock, categories), orders, coupons and customers.
+* **WooCommerce** – store overview, products (prices, stock, categories), orders and coupons.
 * **Yoast SEO and Rank Math** – SEO titles, meta descriptions, focus keywords and indexing, plus an SEO issue finder.
 * **Advanced Custom Fields (ACF)** – see field groups and fill in custom fields.
-* **Contact Form 7, WPForms and Gravity Forms** – find forms with their embed code and read submissions.
+* **Contact Form 7, WPForms and Gravity Forms** – find forms with their embed code and fields.
 * **Any plugin that uses the WordPress Abilities API** – switch its abilities on under Tools.
 
 = Ready-made tasks =
 
-AI apps that support MCP prompts (such as Claude Desktop, Claude Code and VS Code) can offer one-click tasks: *Get to know my site*, *Write a blog post*, *Improve a page*, *SEO check-up*, *Fix missing image descriptions*, *Plan my content*, *Review new comments*, *Site health check*, *Store report*, *Add a product* and *Summarize form submissions*.
+AI apps that support MCP prompts (such as Claude Desktop, Claude Code and VS Code) can offer one-click tasks: *Get to know my site*, *Write a blog post*, *Improve a page*, *SEO check-up*, *Fix missing image descriptions*, *Plan my content*, *Review new comments*, *Store report* and *Add a product*.
 
 = Safe by default =
 
-* **You choose the access** – Read only, Content editor or Site manager, per app.
+* **You choose the access** – Read only or Content editor per app, plus Store manager on WooCommerce sites.
 * **Drafts only** – new connections can write and edit drafts, but not publish or delete, until you allow it.
 * **Undo anything** – every action is logged under Activity, and content changes can be undone with one click.
 * **Trash, not delete** – deleted content goes to the trash. Permanent deletion is off unless you turn it on.
-* **No site administration, ever** – even when connected through an administrator account, AI apps are blocked from installing, activating, updating or editing plugins and themes, updating WordPress, editing files, managing user accounts, importing or exporting, and network administration. They also cannot change your site address, admin email, user registration and roles, search engine visibility or Viagent's own safety settings. Those stay in your hands in the WordPress dashboard.
+* **Never more than an Editor** – an AI app never gets more than Editor-level access (plus store capabilities on WooCommerce sites), even if an administrator connected it. It cannot manage plugins, themes, users or settings, update WordPress, edit files, import or export, or administer a network. It also cannot change your site address, admin email, user registration and roles, or Viagent's own safety settings. Site administration stays in your hands in the WordPress dashboard.
 * **Pause switch** – block every AI app instantly, and resume when you're ready.
 * **Revoke any app** at any time; it's disconnected immediately.
 * **Standards-based security** – OAuth 2.1 with PKCE for sign-in, and hashed connection keys and tokens.
@@ -102,7 +100,7 @@ Yes. Cursor and VS Code have one-click install buttons, and Windsurf, Codex, Gem
 
 = Is it safe to let AI change my site? =
 
-Every app acts as the WordPress user who connected it and can never do more than that user. Administrative capabilities are always blocked for AI connections, whatever the user's role. New connections are limited to drafts, deletions go to the trash, everything is logged, and content changes can be undone with one click. You can pause all AI access at any time.
+Every app acts as the WordPress user who connected it, with at most Editor-level access: it can never do more than that user, and never more than an Editor, even if the user is an administrator. New connections are limited to drafts, deletions go to the trash, everything is logged, and content changes can be undone with one click. You can pause all AI access at any time.
 
 = What should I say to my AI first? =
 
@@ -149,6 +147,11 @@ AI apps such as Claude, ChatGPT or Cursor connect to your site; your site does n
 
 == Changelog ==
 
+= 1.0.3 =
+* AI connections now have at most Editor-level capabilities (plus WooCommerce product, order and coupon capabilities when WooCommerce is active), even when connected through an administrator account.
+* Removed the site settings, menus, site health, plugin, theme and user tools, form submissions and the WooCommerce customer list.
+* The "Site manager" level is now "Store manager" and is only offered on WooCommerce sites.
+
 = 1.0.2 =
 * AI connections can no longer use administrative capabilities (plugins, themes, updates, files, users, import/export, network administration), even when connected through an administrator account.
 * AI connections cannot change critical options (site address, admin email, registration, default role, active plugins and theme, search engine visibility), user roles or Viagent's own settings, even through other plugins' abilities.
@@ -174,6 +177,9 @@ AI apps such as Claude, ChatGPT or Cursor connect to your site; your site does n
 * Safety controls: access levels, drafts-only mode, activity log with undo, and a pause switch.
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+AI connections are now limited to Editor-level access. Settings, menus, site health, plugin, theme and user tools were removed.
 
 = 1.0.2 =
 AI connections can no longer perform any site administration, even through an administrator account.

@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Viagent 1.0.2\n"
+"Project-Id-Version: Viagent 1.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/viagent\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-06T05:15:00+00:00\n"
+"POT-Creation-Date: 2026-10-10T09:05:55+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: viagent\n"
@@ -74,49 +74,6 @@ msgstr ""
 
 #: includes/abilities/class-abilities.php:29
 msgid "Reading, replying to and moderating comments."
-msgstr ""
-
-#: includes/abilities/class-abilities.php:30
-msgid "Users"
-msgstr ""
-
-#: includes/abilities/class-abilities.php:30
-msgid "User accounts and profiles (read only)."
-msgstr ""
-
-#: includes/abilities/class-abilities.php:31
-msgid "Menus"
-msgstr ""
-
-#: includes/abilities/class-abilities.php:31
-msgid "Navigation menus."
-msgstr ""
-
-#: includes/abilities/class-abilities.php:32
-#: includes/admin/class-admin.php:181
-#: src/admin/index.js:25
-#: src/admin/screens/settings.js:215
-msgid "Settings"
-msgstr ""
-
-#: includes/abilities/class-abilities.php:32
-msgid "General, reading and discussion settings."
-msgstr ""
-
-#: includes/abilities/class-abilities.php:33
-msgid "Plugins & themes"
-msgstr ""
-
-#: includes/abilities/class-abilities.php:33
-msgid "Installed plugins and themes (read only)."
-msgstr ""
-
-#: includes/abilities/class-abilities.php:34
-msgid "Diagnostics"
-msgstr ""
-
-#: includes/abilities/class-abilities.php:34
-msgid "Site health overview."
 msgstr ""
 
 #: includes/abilities/class-blocks.php:27
@@ -378,30 +335,6 @@ msgstr ""
 msgid "You are not allowed to list items with that status."
 msgstr ""
 
-#: includes/abilities/class-diagnostics.php:27
-msgid "Get site health"
-msgstr ""
-
-#: includes/abilities/class-diagnostics.php:28
-msgid "Technical overview for troubleshooting: WordPress/PHP versions, pending updates, debug settings, memory, HTTPS and cron."
-msgstr ""
-
-#: includes/abilities/class-extensions.php:28
-msgid "List plugins"
-msgstr ""
-
-#: includes/abilities/class-extensions.php:29
-msgid "Lists installed plugins with version, active state and whether an update is available."
-msgstr ""
-
-#: includes/abilities/class-extensions.php:40
-msgid "List themes"
-msgstr ""
-
-#: includes/abilities/class-extensions.php:41
-msgid "Lists installed themes and which one is active."
-msgstr ""
-
 #: includes/abilities/class-media.php:32
 msgid "Describes the image for screen readers and SEO."
 msgstr ""
@@ -510,72 +443,6 @@ msgstr ""
 msgid "Could not delete the media item."
 msgstr ""
 
-#: includes/abilities/class-menus.php:34
-msgid "List menus"
-msgstr ""
-
-#: includes/abilities/class-menus.php:35
-msgid "Lists navigation menus. Block themes use \"block\" menus (Navigation block, edited as block markup); classic themes use \"classic\" menus with items and theme locations."
-msgstr ""
-
-#: includes/abilities/class-menus.php:46
-msgid "Get menu"
-msgstr ""
-
-#: includes/abilities/class-menus.php:47
-msgid "Gets a menu: items for classic menus, block markup for block menus."
-msgstr ""
-
-#: includes/abilities/class-menus.php:67
-msgid "Add classic menu item"
-msgstr ""
-
-#: includes/abilities/class-menus.php:68
-msgid "Adds a link to a classic menu. Link either to a post/page/term (object_type + object_id) or to a custom url."
-msgstr ""
-
-#: includes/abilities/class-menus.php:75
-msgid "Post type (e.g. \"page\") or taxonomy (e.g. \"category\")."
-msgstr ""
-
-#: includes/abilities/class-menus.php:101
-msgid "Remove classic menu item"
-msgstr ""
-
-#: includes/abilities/class-menus.php:102
-msgid "Removes an item from a classic menu."
-msgstr ""
-
-#: includes/abilities/class-menus.php:115
-msgid "Update block navigation menu"
-msgstr ""
-
-#: includes/abilities/class-menus.php:116
-msgid "Replaces the block markup of a block-theme navigation menu, e.g. <!-- wp:navigation-link {\"label\":\"About\",\"url\":\"/about/\",\"kind\":\"custom\"} /-->. Read it first with get_menu (type \"block\")."
-msgstr ""
-
-#: includes/abilities/class-menus.php:180
-#: includes/abilities/class-menus.php:285
-msgid "No block menu found with that ID."
-msgstr ""
-
-#: includes/abilities/class-menus.php:191
-#: includes/abilities/class-menus.php:224
-msgid "No classic menu found with that ID."
-msgstr ""
-
-#: includes/abilities/class-menus.php:242
-msgid "Pass either url, or object_type and object_id."
-msgstr ""
-
-#: includes/abilities/class-menus.php:263
-msgid "No menu item found with that ID."
-msgstr ""
-
-#: includes/abilities/class-menus.php:268
-msgid "Could not remove the menu item."
-msgstr ""
-
 #: includes/abilities/class-meta.php:36
 msgid "Get custom fields"
 msgstr ""
@@ -602,68 +469,6 @@ msgstr ""
 
 #: includes/abilities/class-meta.php:149
 msgid "This custom field is private to a plugin and cannot be changed."
-msgstr ""
-
-#: includes/abilities/class-settings.php:31
-msgid "Site title."
-msgstr ""
-
-#: includes/abilities/class-settings.php:35
-msgid "Tagline."
-msgstr ""
-
-#: includes/abilities/class-settings.php:39
-msgid "e.g. \"Europe/London\"."
-msgstr ""
-
-#: includes/abilities/class-settings.php:56
-msgid "Homepage shows latest posts or a static page."
-msgstr ""
-
-#: includes/abilities/class-settings.php:61
-msgid "Page ID used as the homepage when show_on_front is \"page\"."
-msgstr ""
-
-#: includes/abilities/class-settings.php:66
-msgid "Page ID that lists posts when show_on_front is \"page\"."
-msgstr ""
-
-#: includes/abilities/class-settings.php:74
-msgid "Comments must be manually approved."
-msgstr ""
-
-#: includes/abilities/class-settings.php:79
-msgid "Media library image ID used as the site icon."
-msgstr ""
-
-#: includes/abilities/class-settings.php:99
-msgid "Get settings"
-msgstr ""
-
-#: includes/abilities/class-settings.php:100
-msgid "Gets general, reading and discussion settings (site title, tagline, homepage, timezone, comments…)."
-msgstr ""
-
-#: includes/abilities/class-settings.php:111
-msgid "Update settings"
-msgstr ""
-
-#: includes/abilities/class-settings.php:112
-msgid "Changes one or more site settings. Only the settings listed in the input are allowed."
-msgstr ""
-
-#: includes/abilities/class-settings.php:153
-msgid "Pass at least one setting to change."
-msgstr ""
-
-#. translators: %s: option name
-#: includes/abilities/class-settings.php:158
-#, php-format
-msgid "%s must be the ID of a page."
-msgstr ""
-
-#: includes/abilities/class-settings.php:162
-msgid "Unknown timezone. Use a name like \"America/New_York\"."
 msgstr ""
 
 #: includes/abilities/class-site.php:26
@@ -771,26 +576,6 @@ msgstr ""
 #: includes/abilities/class-taxonomies.php:415
 #, php-format
 msgid "The term \"%s\" does not exist and you are not allowed to create it."
-msgstr ""
-
-#: includes/abilities/class-users.php:29
-msgid "List users"
-msgstr ""
-
-#: includes/abilities/class-users.php:30
-msgid "Lists user accounts with their roles. Filter by role or search by name/email."
-msgstr ""
-
-#: includes/abilities/class-users.php:48
-msgid "Get user"
-msgstr ""
-
-#: includes/abilities/class-users.php:49
-msgid "Gets one user account by ID."
-msgstr ""
-
-#: includes/abilities/class-users.php:120
-msgid "No user found with that ID."
 msgstr ""
 
 #: includes/admin/class-admin-api.php:310
@@ -943,106 +728,58 @@ msgstr ""
 msgid "Approve, hold, mark as spam or trash comments."
 msgstr ""
 
-#: includes/admin/class-admin-api.php:580
-msgid "See user accounts and their roles."
-msgstr ""
-
-#: includes/admin/class-admin-api.php:581
-msgid "See one user account."
-msgstr ""
-
-#: includes/admin/class-admin-api.php:582
-msgid "See the site’s navigation menus."
-msgstr ""
-
-#: includes/admin/class-admin-api.php:583
-msgid "See the links in a menu."
-msgstr ""
-
-#: includes/admin/class-admin-api.php:584
-msgid "Add links to a menu."
-msgstr ""
-
-#: includes/admin/class-admin-api.php:585
-msgid "Remove links from a menu."
-msgstr ""
-
-#: includes/admin/class-admin-api.php:586
-msgid "Edit the navigation menu of a block theme."
-msgstr ""
-
-#: includes/admin/class-admin-api.php:587
-msgid "See the site title, homepage, timezone and other settings."
-msgstr ""
-
-#: includes/admin/class-admin-api.php:588
-msgid "Change the site title, homepage, timezone and similar settings."
-msgstr ""
-
-#: includes/admin/class-admin-api.php:589
-msgid "See installed plugins."
-msgstr ""
-
-#: includes/admin/class-admin-api.php:590
-msgid "See installed themes."
-msgstr ""
-
-#: includes/admin/class-admin-api.php:591
-msgid "Check versions, updates and technical health."
-msgstr ""
-
-#: includes/admin/class-admin-api.php:611
+#: includes/admin/class-admin-api.php:599
 msgid "Tool not found."
 msgstr ""
 
-#: includes/admin/class-admin-api.php:665
+#: includes/admin/class-admin-api.php:653
 msgid "Task not found."
 msgstr ""
 
-#: includes/admin/class-admin-api.php:752
+#: includes/admin/class-admin-api.php:740
 msgid "The item the AI created will be moved to the trash."
 msgstr ""
 
-#: includes/admin/class-admin-api.php:754
+#: includes/admin/class-admin-api.php:742
 msgid "The item will be restored from the trash."
 msgstr ""
 
-#: includes/admin/class-admin-api.php:756
+#: includes/admin/class-admin-api.php:744
 msgid "The title, content and status will go back to how they were before this change."
 msgstr ""
 
-#: includes/admin/class-admin-api.php:758
+#: includes/admin/class-admin-api.php:746
 msgid "The field will go back to its previous value."
 msgstr ""
 
-#: includes/admin/class-admin-api.php:760
+#: includes/admin/class-admin-api.php:748
 msgid "The categories or tags will go back to how they were."
 msgstr ""
 
-#: includes/admin/class-admin-api.php:762
+#: includes/admin/class-admin-api.php:750
 msgid "The settings will go back to their previous values."
 msgstr ""
 
-#: includes/admin/class-admin-api.php:764
+#: includes/admin/class-admin-api.php:752
 msgid "The fields will go back to their previous values."
 msgstr ""
 
-#: includes/admin/class-admin-api.php:773
+#: includes/admin/class-admin-api.php:761
 msgid "This change will be rolled back."
 msgstr ""
 
-#: includes/admin/class-admin-api.php:810
+#: includes/admin/class-admin-api.php:798
 msgid "(no title)"
 msgstr ""
 
 #. translators: %d: comment ID
-#: includes/admin/class-admin-api.php:821
+#: includes/admin/class-admin-api.php:809
 #, php-format
 msgid "Comment #%d"
 msgstr ""
 
 #. translators: %s: order number
-#: includes/admin/class-admin-api.php:834
+#: includes/admin/class-admin-api.php:822
 #, php-format
 msgid "Order #%s"
 msgstr ""
@@ -1052,13 +789,19 @@ msgstr ""
 msgid "Loading…"
 msgstr ""
 
-#: includes/admin/class-admin.php:167
+#: includes/admin/class-admin.php:168
 #: src/admin/index.js:91
 msgid "AI access paused"
 msgstr ""
 
-#: includes/admin/class-admin.php:169
+#: includes/admin/class-admin.php:170
 msgid "AI apps cannot connect. Click to resume."
+msgstr ""
+
+#: includes/admin/class-admin.php:182
+#: src/admin/index.js:25
+#: src/admin/screens/settings.js:215
+msgid "Settings"
 msgstr ""
 
 #: includes/admin/class-health.php:96
@@ -1191,7 +934,7 @@ msgid "What may it do?"
 msgstr ""
 
 #: includes/auth/oauth/class-authorize.php:252
-msgid "The app works on your content as you, but it can never manage plugins, themes, users or other site administration. Only approve apps you trust. You can see everything it does and disconnect it any time in Viagent."
+msgid "The app works on your content as you, with at most Editor-level access, even if you are an administrator. It can never manage plugins, themes, users or settings. Only approve apps you trust. You can see everything it does and disconnect it any time in Viagent."
 msgstr ""
 
 #: includes/auth/oauth/class-authorize.php:261
@@ -1209,13 +952,13 @@ msgid "We couldn’t connect this app"
 msgstr ""
 
 #: includes/auth/oauth/class-oauth.php:552
-#: includes/security/class-policy.php:222
+#: includes/security/class-policy.php:282
 #: src/admin/screens/connect.js:40
 msgid "Read only"
 msgstr ""
 
 #: includes/auth/oauth/class-oauth.php:553
-msgid "Look at posts, pages, media and settings. Cannot change anything."
+msgid "Look at posts, pages, media and comments. Cannot change anything."
 msgstr ""
 
 #: includes/auth/oauth/class-oauth.php:560
@@ -1235,14 +978,14 @@ msgid "Publish, edit and trash content, and moderate comments."
 msgstr ""
 
 #: includes/auth/oauth/class-oauth.php:576
-#: includes/security/class-policy.php:224
+#: includes/security/class-policy.php:284
 #: src/admin/screens/connect.js:59
-msgid "Site manager"
+msgid "Store manager"
 msgstr ""
 
 #: includes/auth/oauth/class-oauth.php:577
 #: src/admin/screens/connect.js:60
-msgid "Everything above plus menus and basic site settings, and a read-only view of plugins, themes and users. Never site administration."
+msgid "Everything above plus WooCommerce orders, coupons and store reports."
 msgstr ""
 
 #: includes/clients/catalog.php:50
@@ -1593,80 +1336,54 @@ msgstr ""
 msgid "Fill in or change custom fields."
 msgstr ""
 
-#: includes/integrations/class-forms.php:59
+#: includes/integrations/class-forms.php:58
 msgid "Forms"
 msgstr ""
 
 #. translators: %s: form plugin names
-#: includes/integrations/class-forms.php:61
+#: includes/integrations/class-forms.php:60
 #, php-format
-msgid "Forms and entries from %s."
+msgid "Forms from %s."
 msgstr ""
 
-#: includes/integrations/class-forms.php:84
+#: includes/integrations/class-forms.php:83
 msgid "Form plugin, as returned by list_forms."
 msgstr ""
 
-#: includes/integrations/class-forms.php:95
+#: includes/integrations/class-forms.php:94
 msgid "List forms"
 msgstr ""
 
-#: includes/integrations/class-forms.php:96
+#: includes/integrations/class-forms.php:95
 msgid "Lists all forms from the active form plugins with their field count, number of stored entries and the shortcode to embed them in a page."
 msgstr ""
 
-#: includes/integrations/class-forms.php:107
+#: includes/integrations/class-forms.php:106
 msgid "Get form"
 msgstr ""
 
-#: includes/integrations/class-forms.php:108
+#: includes/integrations/class-forms.php:107
 msgid "Gets a form's fields (label, type, required, choices) and embed code."
 msgstr ""
 
-#: includes/integrations/class-forms.php:124
-msgid "List form entries"
-msgstr ""
-
-#: includes/integrations/class-forms.php:125
-msgid "Lists submissions of a form, newest first, with every field value. Contact Form 7 needs the Flamingo plugin to store entries; WPForms Lite does not store entries."
-msgstr ""
-
-#: includes/integrations/class-forms.php:132
-msgid "Only entries containing this text."
-msgstr ""
-
-#: includes/integrations/class-forms.php:264
-#: includes/integrations/class-forms.php:311
+#: includes/integrations/class-forms.php:201
 msgid "No Contact Form 7 form found with that ID."
 msgstr ""
 
-#: includes/integrations/class-forms.php:314
-msgid "Contact Form 7 does not store submissions by itself. Install the free Flamingo plugin to keep them."
-msgstr ""
-
-#: includes/integrations/class-forms.php:445
+#: includes/integrations/class-forms.php:326
 msgid "No WPForms form found with that ID."
 msgstr ""
 
-#: includes/integrations/class-forms.php:467
-msgid "WPForms Lite does not store form entries — they are only emailed. Entries are available with WPForms Pro."
-msgstr ""
-
-#: includes/integrations/class-forms.php:551
-#: includes/integrations/class-forms.php:573
+#: includes/integrations/class-forms.php:392
 msgid "No Gravity Forms form found with that ID."
 msgstr ""
 
-#: includes/integrations/class-forms.php:644
+#: includes/integrations/class-forms.php:412
 msgid "See your forms and how to add them to a page."
 msgstr ""
 
-#: includes/integrations/class-forms.php:645
+#: includes/integrations/class-forms.php:413
 msgid "See the fields of a form."
-msgstr ""
-
-#: includes/integrations/class-forms.php:646
-msgid "Read what people submitted through your forms."
 msgstr ""
 
 #: includes/integrations/class-integrations.php:64
@@ -1754,7 +1471,7 @@ msgid "WooCommerce"
 msgstr ""
 
 #: includes/integrations/class-woocommerce.php:55
-msgid "Products, orders, coupons and customers."
+msgid "Products, orders and coupons."
 msgstr ""
 
 #: includes/integrations/class-woocommerce.php:100
@@ -1873,130 +1590,118 @@ msgstr ""
 msgid "Expiry date (YYYY-MM-DD)."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:361
-msgid "List customers"
-msgstr ""
-
-#: includes/integrations/class-woocommerce.php:362
-msgid "Lists customer accounts with order count and total spent."
-msgstr ""
-
-#: includes/integrations/class-woocommerce.php:379
+#: includes/integrations/class-woocommerce.php:366
 msgid "Decimal string, e.g. \"19.99\"."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:403
+#: includes/integrations/class-woocommerce.php:390
 msgid "Category names or IDs; replaces existing ones."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:412
+#: includes/integrations/class-woocommerce.php:399
 msgid "Main image (media library ID)."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:420
+#: includes/integrations/class-woocommerce.php:407
 msgid "External products only: where to buy."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:524
+#: includes/integrations/class-woocommerce.php:511
 msgid "No product found with that ID."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:628
+#: includes/integrations/class-woocommerce.php:615
 msgid "You are not allowed to publish products. Save it as \"pending\" instead."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:639
+#: includes/integrations/class-woocommerce.php:626
 msgid "Another product already uses that SKU."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:691
+#: includes/integrations/class-woocommerce.php:678
 msgid "The product could not be saved."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:778
+#: includes/integrations/class-woocommerce.php:765
 msgid "This product is already in the trash."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:827
+#: includes/integrations/class-woocommerce.php:814
 msgid "No order found with that ID."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1003
+#: includes/integrations/class-woocommerce.php:990
 msgid "A coupon with that code already exists."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1098
+#: includes/integrations/class-woocommerce.php:1050
 msgid "The product no longer exists or you cannot edit it."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1111
+#: includes/integrations/class-woocommerce.php:1063
 msgid "The order no longer exists or you cannot edit it."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1113
+#: includes/integrations/class-woocommerce.php:1065
 msgid "Status restored from Viagent activity."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1130
+#: includes/integrations/class-woocommerce.php:1082
 msgid "The product’s previous prices, stock and details will be restored."
 msgstr ""
 
 #. translators: %s: order status
-#: includes/integrations/class-woocommerce.php:1133
+#: includes/integrations/class-woocommerce.php:1085
 #, php-format
 msgid "The order will go back to “%s”. The customer may get an email."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1148
+#: includes/integrations/class-woocommerce.php:1100
 msgid "See sales, orders and stock at a glance."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1149
+#: includes/integrations/class-woocommerce.php:1101
 msgid "Browse store products with prices and stock."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1150
+#: includes/integrations/class-woocommerce.php:1102
 msgid "Read one product in full."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1151
+#: includes/integrations/class-woocommerce.php:1103
 msgid "Add new products."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1152
+#: includes/integrations/class-woocommerce.php:1104
 msgid "Change product prices, stock and details."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1153
+#: includes/integrations/class-woocommerce.php:1105
 msgid "Move products to the trash."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1154
+#: includes/integrations/class-woocommerce.php:1106
 msgid "Browse orders."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1155
+#: includes/integrations/class-woocommerce.php:1107
 msgid "Read one order with its items and customer."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1156
+#: includes/integrations/class-woocommerce.php:1108
 msgid "Mark orders as completed, on hold, cancelled…"
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1157
+#: includes/integrations/class-woocommerce.php:1109
 msgid "Add notes to orders, optionally emailed to the customer."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1158
+#: includes/integrations/class-woocommerce.php:1110
 msgid "Browse discount coupons."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1159
+#: includes/integrations/class-woocommerce.php:1111
 msgid "Create discount coupons."
-msgstr ""
-
-#: includes/integrations/class-woocommerce.php:1160
-msgid "See customers and what they have spent."
 msgstr ""
 
 #: includes/log/class-activity-log.php:218
@@ -2133,64 +1838,44 @@ msgid "Sorts comments waiting for approval and drafts replies."
 msgstr ""
 
 #: includes/mcp/class-prompts.php:153
-msgid "Site health check"
-msgstr ""
-
-#: includes/mcp/class-prompts.php:154
-msgid "A plain-language report on updates, versions and technical health."
-msgstr ""
-
-#: includes/mcp/class-prompts.php:165
 msgid "Store report"
 msgstr ""
 
-#: includes/mcp/class-prompts.php:166
+#: includes/mcp/class-prompts.php:154
 msgid "Sales, orders to handle and stock issues for your WooCommerce store."
 msgstr ""
 
-#: includes/mcp/class-prompts.php:168
+#: includes/mcp/class-prompts.php:156
 msgid "Period in days (optional, default 7)."
 msgstr ""
 
-#: includes/mcp/class-prompts.php:181
+#: includes/mcp/class-prompts.php:169
 msgid "Add a product"
 msgstr ""
 
-#: includes/mcp/class-prompts.php:182
+#: includes/mcp/class-prompts.php:170
 msgid "Creates a draft product from a short description."
 msgstr ""
 
-#: includes/mcp/class-prompts.php:184
+#: includes/mcp/class-prompts.php:172
 msgid "Product name, price and any details or image URL."
 msgstr ""
 
-#: includes/mcp/class-prompts.php:198
-msgid "Summarize form submissions"
-msgstr ""
-
-#: includes/mcp/class-prompts.php:199
-msgid "Reads recent form entries and summarizes what people are asking for."
-msgstr ""
-
-#: includes/mcp/class-prompts.php:201
-msgid "Form name (optional, default: all forms with entries)."
-msgstr ""
-
-#: includes/security/class-policy.php:223
+#: includes/security/class-policy.php:283
 msgid "Content editor"
 msgstr ""
 
-#: includes/security/class-policy.php:291
+#: includes/security/class-policy.php:351
 msgid "Draft-only mode is on, so the status can only be \"draft\" or \"pending\". Ask the site owner to publish it from WordPress, or to allow publishing in Viagent."
 msgstr ""
 
 #. translators: %s: post status
-#: includes/security/class-policy.php:309
+#: includes/security/class-policy.php:369
 #, php-format
 msgid "Draft-only mode is on and this item is \"%s\", so it cannot be changed. Create a new draft instead, or ask the site owner for more access in Viagent."
 msgstr ""
 
-#: includes/security/class-policy.php:371
+#: includes/security/class-policy.php:431
 msgid "Too many requests. Please wait a minute and try again."
 msgstr ""
 
@@ -2318,7 +2003,7 @@ msgid "via %s"
 msgstr ""
 
 #: src/admin/screens/activity.js:232
-#: src/admin/screens/connect.js:629
+#: src/admin/screens/connect.js:632
 msgid "Done"
 msgstr ""
 
@@ -2381,7 +2066,7 @@ msgid "Something else"
 msgstr ""
 
 #: src/admin/screens/connect.js:41
-msgid "Can look at your posts, pages, media and settings. Cannot change anything."
+msgid "Can look at your posts, pages, media and comments. Cannot change anything."
 msgstr ""
 
 #: src/admin/screens/connect.js:45
@@ -2401,281 +2086,281 @@ msgid "“Draft a blog post about our spring sale”"
 msgstr ""
 
 #: src/admin/screens/connect.js:64
-msgid "“Set my Contact page as the homepage”"
+msgid "“Which orders still need to be shipped?”"
 msgstr ""
 
-#: src/admin/screens/connect.js:69
+#: src/admin/screens/connect.js:70
 msgid "What is my WordPress site about? Give me a quick overview."
 msgstr ""
 
-#: src/admin/screens/connect.js:73
+#: src/admin/screens/connect.js:74
 msgid "Write a 600-word blog post about why our customers love us and save it as a draft."
 msgstr ""
 
-#: src/admin/screens/connect.js:77
+#: src/admin/screens/connect.js:78
 msgid "Find my posts that have no featured image."
 msgstr ""
 
-#: src/admin/screens/connect.js:89
+#: src/admin/screens/connect.js:90
 msgid "Choose your AI app"
 msgstr ""
 
-#: src/admin/screens/connect.js:90
+#: src/admin/screens/connect.js:91
 msgid "Choose what it can do"
 msgstr ""
 
-#: src/admin/screens/connect.js:91
+#: src/admin/screens/connect.js:92
 msgid "Connect"
 msgstr ""
 
-#: src/admin/screens/connect.js:133
+#: src/admin/screens/connect.js:134
 msgid "Connected"
 msgstr ""
 
-#: src/admin/screens/connect.js:137
+#: src/admin/screens/connect.js:138
 msgid "Set up · not connected yet"
 msgstr ""
 
-#: src/admin/screens/connect.js:157
+#: src/admin/screens/connect.js:158
 msgid "Show me how to finish"
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:165
+#: src/admin/screens/connect.js:166
 #, js-format
 msgid "%s is set up but hasn’t connected to your site yet."
 msgstr ""
 
-#: src/admin/screens/connect.js:192
+#: src/admin/screens/connect.js:193
 msgid "Coming soon"
 msgstr ""
 
-#: src/admin/screens/connect.js:198
+#: src/admin/screens/connect.js:199
 msgid "Sign in"
 msgstr ""
 
-#: src/admin/screens/connect.js:204
+#: src/admin/screens/connect.js:205
 msgid "One-click"
 msgstr ""
 
 #. translators: %s: site name
-#: src/admin/screens/connect.js:265
+#: src/admin/screens/connect.js:266
 #, js-format
 msgid "my “%s” connector"
 msgstr ""
 
 #. translators: %s: server name
-#: src/admin/screens/connect.js:270
+#: src/admin/screens/connect.js:271
 #, js-format
 msgid "the “%s” tools"
 msgstr ""
 
 #. translators: %s: connector or tools name
-#: src/admin/screens/connect.js:275
+#: src/admin/screens/connect.js:276
 #, js-format
 msgid "Use %s to look at my WordPress site and give me a short overview: the site name, how many posts and pages it has, and which theme it uses."
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:320
+#: src/admin/screens/connect.js:321
 #, js-format
 msgid "Check that %s can see your site"
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:331
+#: src/admin/screens/connect.js:332
 #, js-format
 msgid "Send this first message in %s"
 msgstr ""
 
-#: src/admin/screens/connect.js:339
+#: src/admin/screens/connect.js:340
 msgid "Copy message"
 msgstr ""
 
-#: src/admin/screens/connect.js:344
+#: src/admin/screens/connect.js:345
 msgid "The first time, your AI asks for permission to use your site’s tools — choose “Allow”. Then come back here: the app will show as Connected."
 msgstr ""
 
-#: src/admin/screens/connect.js:348
+#: src/admin/screens/connect.js:349
 msgid "The first time, your AI asks for permission to use your site’s tools — choose “Allow”. The box below turns green as soon as it connects."
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:372
+#: src/admin/screens/connect.js:373
 #, js-format
 msgid "Finish connecting %s"
 msgstr ""
 
-#: src/admin/screens/connect.js:381
+#: src/admin/screens/connect.js:382
 msgid "This site runs on your computer and uses a development security certificate. Make sure the \"env\" section of your configuration also contains this line, then restart the app:"
 msgstr ""
 
-#: src/admin/screens/connect.js:393
+#: src/admin/screens/connect.js:394
 msgid "Still not working? Create a fresh connection and follow the steps again — the old one can be revoked under Connections."
 msgstr ""
 
-#: src/admin/screens/connect.js:400
+#: src/admin/screens/connect.js:401
 msgid "Close"
 msgstr ""
 
-#: src/admin/screens/connect.js:403
+#: src/admin/screens/connect.js:404
 msgid "Set it up again"
 msgstr ""
 
-#: src/admin/screens/connect.js:445
+#: src/admin/screens/connect.js:446
 msgid "Access level"
 msgstr ""
 
-#: src/admin/screens/connect.js:461
+#: src/admin/screens/connect.js:464
 msgid "Recommended"
 msgstr ""
 
-#: src/admin/screens/connect.js:480
+#: src/admin/screens/connect.js:483
 msgid "Drafts only (safest)"
 msgstr ""
 
-#: src/admin/screens/connect.js:483
+#: src/admin/screens/connect.js:486
 msgid "The AI can create and edit drafts, but cannot publish, delete, or change anything visitors already see. You review and publish."
 msgstr ""
 
-#: src/admin/screens/connect.js:487
+#: src/admin/screens/connect.js:490
 msgid "The AI can publish and delete directly. Deleted items go to the trash, and you can undo changes from the Activity screen."
 msgstr ""
 
-#: src/admin/screens/connect.js:502
+#: src/admin/screens/connect.js:505
 msgid "Connection name"
 msgstr ""
 
-#: src/admin/screens/connect.js:503
+#: src/admin/screens/connect.js:506
 msgid "Helps you recognise it later, e.g. “Claude on my laptop”."
 msgstr ""
 
 #. translators: %s: user display name
-#: src/admin/screens/connect.js:514
+#: src/admin/screens/connect.js:517
 #, js-format
-msgid "The AI will act as you (%s), so it can never do more than your own account can. Site administration (plugins, themes, users, updates) is always blocked for AI apps."
+msgid "The AI will act as you (%s) with at most Editor-level access, even if you are an administrator. It can never manage plugins, themes, users or settings."
 msgstr ""
 
-#: src/admin/screens/connect.js:534
-#: src/admin/screens/connect.js:883
+#: src/admin/screens/connect.js:537
+#: src/admin/screens/connect.js:886
 msgid "Back"
 msgstr ""
 
-#: src/admin/screens/connect.js:542
+#: src/admin/screens/connect.js:545
 msgid "Create connection"
 msgstr ""
 
-#: src/admin/screens/connect.js:582
+#: src/admin/screens/connect.js:585
 msgid "Waiting for your AI app to connect…"
 msgstr ""
 
-#: src/admin/screens/connect.js:588
+#: src/admin/screens/connect.js:591
 msgid "Finish the steps above and send the first message. This page updates by itself."
 msgstr ""
 
-#: src/admin/screens/connect.js:604
+#: src/admin/screens/connect.js:607
 msgid "Connected! Your AI can now work on your site."
 msgstr ""
 
-#: src/admin/screens/connect.js:609
+#: src/admin/screens/connect.js:612
 msgid "Try asking it:"
 msgstr ""
 
-#: src/admin/screens/connect.js:619
+#: src/admin/screens/connect.js:622
 msgid "Tip: many apps also offer ready-made tasks from your site, such as “Write a blog post” or “SEO check-up” — look in the “+” or / menu."
 msgstr ""
 
-#: src/admin/screens/connect.js:626
+#: src/admin/screens/connect.js:629
 msgid "Connect another app"
 msgstr ""
 
-#: src/admin/screens/connect.js:658
+#: src/admin/screens/connect.js:661
 msgid "Command"
 msgstr ""
 
-#: src/admin/screens/connect.js:666
+#: src/admin/screens/connect.js:669
 msgid "Your connection key is shown only once. It is already included below — copy it now if you need it elsewhere. Treat it like a password."
 msgstr ""
 
-#: src/admin/screens/connect.js:673
+#: src/admin/screens/connect.js:676
 msgid "Connection key"
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:688
-#: src/admin/screens/connect.js:825
+#: src/admin/screens/connect.js:691
+#: src/admin/screens/connect.js:828
 #, js-format
 msgid "Add your site to %s"
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:697
+#: src/admin/screens/connect.js:700
 #, js-format
 msgid "Add to %s"
 msgstr ""
 
-#: src/admin/screens/connect.js:702
+#: src/admin/screens/connect.js:705
 msgid "Opens the app and asks you to confirm."
 msgstr ""
 
-#: src/admin/screens/connect.js:727
+#: src/admin/screens/connect.js:730
 msgid "Manual setup details"
 msgstr ""
 
-#: src/admin/screens/connect.js:730
+#: src/admin/screens/connect.js:733
 msgid "Server URL (Streamable HTTP)"
 msgstr ""
 
-#: src/admin/screens/connect.js:737
+#: src/admin/screens/connect.js:740
 msgid "Header"
 msgstr ""
 
-#: src/admin/screens/connect.js:741
+#: src/admin/screens/connect.js:744
 msgid "If your server strips the Authorization header, send the key as “X-VIAGENT-Key” instead."
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:756
+#: src/admin/screens/connect.js:759
 #, js-format
 msgid "%s MCP documentation"
 msgstr ""
 
-#: src/admin/screens/connect.js:764
+#: src/admin/screens/connect.js:767
 msgid "Because this site runs on your computer, the configuration includes a line that lets the bridge accept its local security certificate. Live sites don’t need it."
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:812
+#: src/admin/screens/connect.js:815
 #, js-format
 msgid "This site runs on your computer, so %s (which runs in the cloud) cannot reach it. Publish the site or use a Studio preview or tunnel first — or connect an app on this computer instead, such as Claude Code, Claude Desktop or Cursor."
 msgstr ""
 
-#: src/admin/screens/connect.js:830
+#: src/admin/screens/connect.js:833
 msgid "Your connector URL"
 msgstr ""
 
-#: src/admin/screens/connect.js:841
+#: src/admin/screens/connect.js:844
 msgid "No key needed: you’ll sign in to WordPress and choose what the app may do. You can disconnect it any time."
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:862
+#: src/admin/screens/connect.js:865
 #, js-format
 msgid "%s’s official setup guide"
 msgstr ""
 
-#: src/admin/screens/connect.js:916
+#: src/admin/screens/connect.js:919
 msgid "Which AI app do you want to connect?"
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:919
+#: src/admin/screens/connect.js:922
 #, js-format
 msgid "What should %s be allowed to do?"
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:924
+#: src/admin/screens/connect.js:927
 #, js-format
 msgid "Connect %s"
 msgstr ""

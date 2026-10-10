@@ -120,6 +120,7 @@ class Admin {
 			'oauth'      => \Viagent\Auth\OAuth\OAuth::enabled(),
 			'user'       => wp_get_current_user()->display_name,
 			'levels'     => Policy::level_labels(),
+			'store'      => class_exists( 'WooCommerce' ),
 			'clients'    => array_values( $clients ),
 		);
 	}

@@ -1,8 +1,8 @@
 <?php
 /**
- * Form tools for Contact Form 7 (with Flamingo for entries), WPForms and
- * Gravity Forms: list forms with embed codes, read their fields, and read
- * submitted entries. Entries contain personal data, so they need the Site manager level.
+ * Form tools for Contact Form 7, WPForms and Gravity Forms: list forms with
+ * their embed codes and read their fields. Submitted entries are personal
+ * data and are not exposed to AI apps.
  *
  * @package Viagent
  */
@@ -10,7 +10,6 @@
 namespace Viagent\Integrations;
 
 use Viagent\Abilities\Abilities;
-use Viagent\Security\Policy;
 use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
@@ -58,7 +57,7 @@ class Forms {
 			array(
 				'label'       => __( 'Forms', 'viagent' ),
 				/* translators: %s: form plugin names */
-				'description' => sprintf( __( 'Forms and entries from %s.', 'viagent' ), implode( ', ', self::providers() ) ),
+				'description' => sprintf( __( 'Forms from %s.', 'viagent' ), implode( ', ', self::providers() ) ),
 			)
 		);
 	}
@@ -70,7 +69,7 @@ class Forms {
 	 * @return string[]
 	 */
 	public static function instructions( $lines ) {
-		$lines[] = sprintf( 'Forms (%s): use list_forms to find forms and their embed code (put it in a page with a shortcode block), get_form for fields, and list_form_entries to read submissions.', implode( ', ', self::providers() ) );
+		$lines[] = sprintf( 'Forms (%s): use list_forms to find forms and their embed code (put it in a page with a shortcode block), and get_form for fields.', implode( ', ', self::providers() ) );
 		return $lines;
 	}
 
@@ -116,30 +115,6 @@ class Forms {
 				'meta'        => Abilities::read_meta(),
 			)
 		);
-
-		Abilities::add(
-			'list-form-entries',
-			array(
-				'category'    => self::CATEGORY,
-				'label'       => __( 'List form entries', 'viagent' ),
-				'description' => __( 'Lists submissions of a form, newest first, with every field value. Contact Form 7 needs the Flamingo plugin to store entries; WPForms Lite does not store entries.', 'viagent' ),
-				'input'       => array_merge(
-					array(
-						'provider' => $provider,
-						'form_id'  => $id,
-						'search'   => array(
-							'type'        => 'string',
-							'description' => __( 'Only entries containing this text.', 'viagent' ),
-						),
-					),
-					Abilities::paging()
-				),
-				'required'    => array( 'provider', 'form_id' ),
-				'execute'     => array( self::class, 'list_entries' ),
-				'permission'  => 'manage_options',
-				'meta'        => Abilities::read_meta( Policy::ADMIN ),
-			)
-		);
 	}
 
 	/**
@@ -166,44 +141,6 @@ class Forms {
 	public static function get_form( $input ) {
 		$form = call_user_func( array( self::class, $input['provider'] . '_form' ), (int) $input['form_id'] );
 		return is_wp_error( $form ) ? $form : array_merge( array( 'provider' => $input['provider'] ), $form );
-	}
-
-	/**
-	 * Lists entries of a form.
-	 *
-	 * @param array $input Input.
-	 * @return array|WP_Error
-	 */
-	public static function list_entries( $input ) {
-		$per_page = (int) ( $input['per_page'] ?? 20 );
-		return call_user_func(
-			array( self::class, $input['provider'] . '_entries' ),
-			(int) $input['form_id'],
-			(string) ( $input['search'] ?? '' ),
-			$per_page,
-			( (int) ( $input['page'] ?? 1 ) - 1 ) * $per_page
-		);
-	}
-
-	/**
-	 * Keeps entries containing a search string (used where the plugin has no search).
-	 *
-	 * @param array  $entries Entries.
-	 * @param string $search  Search.
-	 * @return array
-	 */
-	private static function filter_entries( array $entries, $search ) {
-		if ( '' === $search ) {
-			return $entries;
-		}
-		return array_values(
-			array_filter(
-				$entries,
-				static function ( $entry ) use ( $search ) {
-					return false !== stripos( wp_json_encode( $entry['fields'] ), $search );
-				}
-			)
-		);
 	}
 
 	// Contact Form 7 (+ Flamingo).
@@ -295,62 +232,6 @@ class Forms {
 		}
 		$channel = self::cf7_channel( $form_id );
 		return $channel ? (int) \Flamingo_Inbound_Message::count( array( 'channel_id' => $channel ) ) : 0;
-	}
-
-	/**
-	 * CF7 entries from Flamingo.
-	 *
-	 * @param int    $form_id  Form ID.
-	 * @param string $search   Search.
-	 * @param int    $per_page Per page.
-	 * @param int    $offset   Offset.
-	 * @return array|WP_Error
-	 */
-	private static function cf7_entries( $form_id, $search, $per_page, $offset ) {
-		if ( ! \WPCF7_ContactForm::get_instance( $form_id ) ) {
-			return new WP_Error( 'viagent_not_found', __( 'No Contact Form 7 form found with that ID.', 'viagent' ) );
-		}
-		if ( ! class_exists( 'Flamingo_Inbound_Message' ) ) {
-			return new WP_Error( 'viagent_no_entries', __( 'Contact Form 7 does not store submissions by itself. Install the free Flamingo plugin to keep them.', 'viagent' ) );
-		}
-		$channel = self::cf7_channel( $form_id );
-		if ( ! $channel ) {
-			return array(
-				'total' => 0,
-				'items' => array(),
-			);
-		}
-
-		$args = array(
-			'channel_id'     => $channel,
-			'posts_per_page' => $per_page,
-			'offset'         => $offset,
-			'orderby'        => 'date',
-			'order'          => 'DESC',
-		);
-		if ( '' !== $search ) {
-			$args['s'] = $search;
-		}
-
-		$items = array();
-		foreach ( \Flamingo_Inbound_Message::find( $args ) as $message ) {
-			$items[] = array(
-				'id'      => $message->id(),
-				'date'    => get_post_field( 'post_date', $message->id() ),
-				'from'    => $message->from,
-				'subject' => $message->subject,
-				'spam'    => (bool) $message->spam,
-				'fields'  => (array) $message->fields,
-			);
-		}
-		$count_args = array( 'channel_id' => $channel );
-		if ( '' !== $search ) {
-			$count_args['s'] = $search;
-		}
-		return array(
-			'total' => (int) \Flamingo_Inbound_Message::count( $count_args ),
-			'items' => $items,
-		);
 	}
 
 	// WPForms.
@@ -452,46 +333,6 @@ class Forms {
 		);
 	}
 
-	/**
-	 * WPForms entries (Pro).
-	 *
-	 * @param int    $form_id  Form ID.
-	 * @param string $search   Search.
-	 * @param int    $per_page Per page.
-	 * @param int    $offset   Offset.
-	 * @return array|WP_Error
-	 */
-	private static function wpforms_entries( $form_id, $search, $per_page, $offset ) {
-		$handler = self::wpforms_entry_handler();
-		if ( ! $handler ) {
-			return new WP_Error( 'viagent_no_entries', __( 'WPForms Lite does not store form entries — they are only emailed. Entries are available with WPForms Pro.', 'viagent' ) );
-		}
-
-		$items = array();
-		foreach ( (array) $handler->get_entries(
-			array(
-				'form_id' => $form_id,
-				'number'  => $per_page,
-				'offset'  => $offset,
-			)
-		) as $entry ) {
-			$fields = array();
-			foreach ( (array) json_decode( $entry->fields, true ) as $field ) {
-				$fields[ $field['name'] ?? $field['id'] ] = $field['value'] ?? '';
-			}
-			$items[] = array(
-				'id'     => (int) $entry->entry_id,
-				'date'   => $entry->date,
-				'status' => $entry->status,
-				'fields' => $fields,
-			);
-		}
-		return array(
-			'total' => (int) $handler->get_entries( array( 'form_id' => $form_id ), true ),
-			'items' => self::filter_entries( $items, $search ),
-		);
-	}
-
 	// Gravity Forms.
 
 	/**
@@ -559,79 +400,6 @@ class Forms {
 	}
 
 	/**
-	 * Gravity Forms entries.
-	 *
-	 * @param int    $form_id  Form ID.
-	 * @param string $search   Search.
-	 * @param int    $per_page Per page.
-	 * @param int    $offset   Offset.
-	 * @return array|WP_Error
-	 */
-	private static function gravityforms_entries( $form_id, $search, $per_page, $offset ) {
-		$form = \GFAPI::get_form( $form_id );
-		if ( ! $form ) {
-			return new WP_Error( 'viagent_not_found', __( 'No Gravity Forms form found with that ID.', 'viagent' ) );
-		}
-
-		$criteria = array( 'status' => 'active' );
-		if ( '' !== $search ) {
-			$criteria['field_filters'] = array(
-				array(
-					'key'      => 0,
-					'operator' => 'contains',
-					'value'    => $search,
-				),
-			);
-		}
-		$total   = 0;
-		$entries = \GFAPI::get_entries(
-			$form_id,
-			$criteria,
-			array(
-				'key'       => 'date_created',
-				'direction' => 'DESC',
-			),
-			array(
-				'offset'    => $offset,
-				'page_size' => $per_page,
-			),
-			$total
-		);
-		if ( is_wp_error( $entries ) ) {
-			return $entries;
-		}
-
-		$items = array();
-		foreach ( $entries as $entry ) {
-			$fields = array();
-			foreach ( (array) $form['fields'] as $field ) {
-				$inputs = $field->get_entry_inputs();
-				if ( is_array( $inputs ) ) {
-					$parts = array();
-					foreach ( $inputs as $input ) {
-						$parts[] = rgar( $entry, (string) $input['id'] );
-					}
-					$value = trim( implode( ' ', array_filter( $parts ) ) );
-				} else {
-					$value = rgar( $entry, (string) $field->id );
-				}
-				if ( '' !== (string) $value ) {
-					$fields[ $field->label ] = $value;
-				}
-			}
-			$items[] = array(
-				'id'     => (int) $entry['id'],
-				'date'   => $entry['date_created'],
-				'fields' => $fields,
-			);
-		}
-		return array(
-			'total' => (int) $total,
-			'items' => $items,
-		);
-	}
-
-	/**
 	 * Tool summaries for the Tools screen.
 	 *
 	 * @param array $summaries Summaries.
@@ -641,9 +409,8 @@ class Forms {
 		return array_merge(
 			$summaries,
 			array(
-				'list_forms'        => __( 'See your forms and how to add them to a page.', 'viagent' ),
-				'get_form'          => __( 'See the fields of a form.', 'viagent' ),
-				'list_form_entries' => __( 'Read what people submitted through your forms.', 'viagent' ),
+				'list_forms' => __( 'See your forms and how to add them to a page.', 'viagent' ),
+				'get_form'   => __( 'See the fields of a form.', 'viagent' ),
 			)
 		);
 	}
