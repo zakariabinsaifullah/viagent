@@ -280,7 +280,7 @@ class Policy {
 	public static function level_labels() {
 		return array(
 			self::READ    => __( 'Read only', 'viagent' ),
-			self::CONTENT => __( 'Content editor', 'viagent' ),
+			self::CONTENT => __( 'Write content', 'viagent' ),
 			self::ADMIN   => __( 'Store manager', 'viagent' ),
 		);
 	}

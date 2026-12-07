@@ -1,52 +1,143 @@
 /**
- * Connections: every AI app that can access the site, with status and revoke.
+ * Connections: every AI app that can access the site, what it may do, and revoke.
  */
-import { Button, Card, Modal, Notice, Spinner } from '@wordpress/components';
-import { humanTimeDiff } from '@wordpress/date';
+import { Button, Icon, Notice } from '@wordpress/components';
+import { dateI18n, getSettings, humanTimeDiff } from '@wordpress/date';
 import { useEffect, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { plus } from '@wordpress/icons';
+import { chevronDown, globe } from '@wordpress/icons';
 
 import { api } from '../api';
 import {
+	AbilityList,
 	Badge,
 	ClientMark,
 	ScreenHeader,
+	Skeleton,
+	accessSummary,
 	clientFor,
-	levelTone,
+	connectionKey,
+	useToast,
 } from '../components';
+import { ConfirmDialog } from '../dialog';
 
 const settings = window.viagentSettings;
 
-function ConnectionStatus( { connection, onHelp } ) {
-	if ( connection.last_used_at ) {
-		return (
-			<span className="viagent-conn__status is-connected">
-				<span className="viagent-dot is-success" aria-hidden="true" />
-				{ sprintf(
-					/* translators: %s: relative time */
-					__( 'Active %s', 'viagent' ),
-					humanTimeDiff( connection.last_used_at )
-				) }
-			</span>
-		);
-	}
+function Connection( { connection, isOpen, onToggle, onHelp, onRevoke } ) {
+	const id = `viagent-${ connectionKey( connection ) }`;
+	const { formats } = getSettings();
+
 	return (
-		<span className="viagent-conn__status is-waiting">
-			<span className="viagent-dot is-warning" aria-hidden="true" />
-			{ __( 'Not connected yet', 'viagent' ) }
-			<Button variant="link" onClick={ onHelp }>
-				{ __( 'How to finish', 'viagent' ) }
-			</Button>
-		</span>
+		<li className="viagent-conn">
+			<div className="viagent-conn__row">
+				<button
+					type="button"
+					className="viagent-conn__toggle"
+					aria-expanded={ isOpen }
+					aria-controls={ id }
+					onClick={ onToggle }
+				>
+					<ClientMark client={ clientFor( connection.client ) } />
+					<span className="viagent-conn__name">
+						<strong>{ connection.name }</strong>
+						<span>{ accessSummary( connection ) }</span>
+					</span>
+					{ connection.last_used_at ? (
+						<span className="viagent-conn__seen">
+							{ sprintf(
+								/* translators: %s: relative time */
+								__( 'Active %s', 'viagent' ),
+								humanTimeDiff( connection.last_used_at )
+							) }
+						</span>
+					) : (
+						<Badge tone="hold">
+							{ __( 'Not connected yet', 'viagent' ) }
+						</Badge>
+					) }
+					<Icon
+						className="viagent-chevron"
+						icon={ chevronDown }
+						size={ 20 }
+					/>
+				</button>
+				<Button
+					variant="tertiary"
+					isDestructive
+					size="compact"
+					aria-label={ sprintf(
+						/* translators: %s: connection name */
+						__( 'Revoke %s', 'viagent' ),
+						connection.name
+					) }
+					onClick={ onRevoke }
+				>
+					{ __( 'Revoke', 'viagent' ) }
+				</Button>
+			</div>
+			<div id={ id } hidden={ ! isOpen } className="viagent-conn__more">
+				<AbilityList
+					level={ connection.access_level }
+					draftOnly={ connection.draft_only }
+				/>
+				<div>
+					<dl>
+						<dt>{ __( 'Access level', 'viagent' ) }</dt>
+						<dd>{ settings.levels[ connection.access_level ] }</dd>
+						<dt>{ __( 'Acts as', 'viagent' ) }</dt>
+						<dd>{ connection.user }</dd>
+						<dt>{ __( 'Signed in with', 'viagent' ) }</dt>
+						<dd>
+							{ connection.type === 'oauth' ? (
+								__( 'WordPress account', 'viagent' )
+							) : (
+								<>
+									{ __( 'Connection key', 'viagent' ) }{ ' ' }
+									{ connection.key_prefix && (
+										<code>{ connection.key_prefix }…</code>
+									) }
+								</>
+							) }
+						</dd>
+						{ connection.created_at && (
+							<>
+								<dt>{ __( 'Added', 'viagent' ) }</dt>
+								<dd>
+									{ dateI18n(
+										formats.date,
+										connection.created_at
+									) }
+								</dd>
+							</>
+						) }
+						{ connection.compact && (
+							<>
+								<dt>{ __( 'Tool list', 'viagent' ) }</dt>
+								<dd>{ __( 'Compact', 'viagent' ) }</dd>
+							</>
+						) }
+					</dl>
+					{ ! connection.last_used_at && (
+						<Button
+							variant="secondary"
+							size="compact"
+							onClick={ onHelp }
+						>
+							{ __( 'Show me how to finish', 'viagent' ) }
+						</Button>
+					) }
+				</div>
+			</div>
+		</li>
 	);
 }
 
-export default function Connections( { navigate } ) {
+export default function Connections( { navigate, openKey, onChange } ) {
 	const [ connections, setConnections ] = useState( null );
 	const [ error, setError ] = useState( null );
+	const [ open, setOpen ] = useState( openKey );
 	const [ revoking, setRevoking ] = useState( null );
-	const [ busy, setBusy ] = useState( false );
+	const toast = useToast();
 
 	const load = () =>
 		api
@@ -59,38 +150,28 @@ export default function Connections( { navigate } ) {
 	}, [] );
 
 	const revoke = async () => {
-		setBusy( true );
-		try {
-			await ( revoking.type === 'oauth'
-				? api.revokeGrant( revoking.id )
-				: api.revokeConnection( revoking.id ) );
-			setRevoking( null );
-			await load();
-		} catch ( e ) {
-			setError( e.message );
-		}
-		setBusy( false );
+		await ( revoking.type === 'oauth'
+			? api.revokeGrant( revoking.id )
+			: api.revokeConnection( revoking.id ) );
+		toast(
+			sprintf(
+				/* translators: %s: connection name */
+				__( '%s no longer has access.', 'viagent' ),
+				revoking.name
+			)
+		);
+		load();
+		onChange();
 	};
-
-	const newButton = (
-		<Button
-			variant="primary"
-			icon={ plus }
-			onClick={ () => navigate( 'connect' ) }
-		>
-			{ __( 'Connect an app', 'viagent' ) }
-		</Button>
-	);
 
 	return (
 		<>
 			<ScreenHeader
 				title={ __( 'Connections', 'viagent' ) }
 				description={ __(
-					'AI apps that can access your site. Revoke any of them at any time — they are disconnected immediately.',
+					'AI apps that can access your site. Revoke one and it’s disconnected immediately.',
 					'viagent'
 				) }
-				actions={ newButton }
 			/>
 
 			{ error && (
@@ -99,141 +180,80 @@ export default function Connections( { navigate } ) {
 				</Notice>
 			) }
 
-			{ connections === null && <Spinner /> }
+			<section className="viagent-panel">
+				{ connections === null && ! error && <Skeleton /> }
 
-			{ connections && connections.length === 0 && (
-				<Card className="viagent-empty">
-					<span className="viagent-empty__icon" aria-hidden="true">
-						✦
-					</span>
-					<h3>{ __( 'No AI apps connected yet', 'viagent' ) }</h3>
+				{ connections?.length === 0 && (
+					<div className="viagent-empty">
+						<h3>{ __( 'No AI apps connected yet', 'viagent' ) }</h3>
+						<p>
+							{ __(
+								'Connect Claude, ChatGPT, Cursor or another AI app in about a minute.',
+								'viagent'
+							) }
+						</p>
+						<Button
+							variant="secondary"
+							onClick={ () => navigate( 'connect' ) }
+						>
+							{ __( 'Choose an app', 'viagent' ) }
+						</Button>
+					</div>
+				) }
+
+				{ connections?.length > 0 && (
+					<ul className="viagent-conns">
+						{ connections.map( ( connection ) => {
+							const key = connectionKey( connection );
+							return (
+								<Connection
+									key={ key }
+									connection={ connection }
+									isOpen={ open === key }
+									onToggle={ () =>
+										setOpen( open === key ? null : key )
+									}
+									onHelp={ () =>
+										navigate( 'connect', connection.client )
+									}
+									onRevoke={ () => setRevoking( connection ) }
+								/>
+							);
+						} ) }
+					</ul>
+				) }
+			</section>
+
+			{ revoking && (
+				<ConfirmDialog
+					title={ sprintf(
+						/* translators: %s: connection name */
+						__( 'Revoke %s?', 'viagent' ),
+						revoking.name
+					) }
+					confirmLabel={ __( 'Revoke access', 'viagent' ) }
+					isDestructive
+					onConfirm={ revoke }
+					onClose={ () => setRevoking( null ) }
+				>
+					{ /* The wire snaps when the button is pointed at (CSS). */ }
+					<div className="viagent-cut" aria-hidden="true">
+						<ClientMark client={ clientFor( revoking.client ) } />
+						<span
+							className={ revoking.last_used_at ? 'is-live' : '' }
+						/>
+						<span
+							className={ revoking.last_used_at ? 'is-live' : '' }
+						/>
+						<Icon icon={ globe } size={ 24 } />
+					</div>
 					<p>
 						{ __(
-							'Connect Claude, ChatGPT, Cursor or another AI app in about a minute.',
+							'It loses access to your site immediately. Everything it made stays, and you can connect it again later.',
 							'viagent'
 						) }
 					</p>
-					{ newButton }
-				</Card>
-			) }
-
-			{ connections && connections.length > 0 && (
-				<Card className="viagent-list">
-					{ connections.map( ( connection ) => {
-						const client = clientFor( connection.client );
-						return (
-							<div
-								className="viagent-conn"
-								key={ `${ connection.type }-${ connection.id }` }
-							>
-								<ClientMark client={ client } />
-								<div className="viagent-conn__main">
-									<strong>{ connection.name }</strong>
-									<span
-										className="viagent-muted"
-										title={
-											connection.key_prefix
-												? `${ connection.key_prefix }…`
-												: undefined
-										}
-									>
-										{ connection.type === 'oauth'
-											? __(
-													'Signed in with WordPress',
-													'viagent'
-												)
-											: __(
-													'Connected with a key',
-													'viagent'
-												) }
-										{ ' · ' }
-										{ sprintf(
-											/* translators: %s: user name */
-											__( 'acts as %s', 'viagent' ),
-											connection.user
-										) }
-									</span>
-								</div>
-								<div className="viagent-conn__badges">
-									<Badge
-										tone={ levelTone(
-											connection.access_level
-										) }
-									>
-										{
-											settings.levels[
-												connection.access_level
-											]
-										}
-									</Badge>
-									{ connection.access_level !== 'read' &&
-										connection.draft_only && (
-											<Badge>
-												{ __(
-													'Drafts only',
-													'viagent'
-												) }
-											</Badge>
-										) }
-									{ connection.compact && (
-										<Badge tone="info">
-											{ __( 'Compact', 'viagent' ) }
-										</Badge>
-									) }
-								</div>
-								<ConnectionStatus
-									connection={ connection }
-									onHelp={ () => navigate( 'connect' ) }
-								/>
-								<Button
-									className="viagent-conn__revoke"
-									variant="tertiary"
-									isDestructive
-									size="compact"
-									onClick={ () => setRevoking( connection ) }
-								>
-									{ __( 'Revoke', 'viagent' ) }
-								</Button>
-							</div>
-						);
-					} ) }
-				</Card>
-			) }
-
-			{ revoking && (
-				<Modal
-					title={ __( 'Revoke this connection?', 'viagent' ) }
-					onRequestClose={ () => setRevoking( null ) }
-					size="small"
-				>
-					<p>
-						{ sprintf(
-							/* translators: %s: connection name */
-							__(
-								'“%s” will immediately lose access to your site. You can create a new connection later.',
-								'viagent'
-							),
-							revoking.name
-						) }
-					</p>
-					<div className="viagent-actions">
-						<Button
-							variant="tertiary"
-							onClick={ () => setRevoking( null ) }
-						>
-							{ __( 'Cancel', 'viagent' ) }
-						</Button>
-						<Button
-							variant="primary"
-							isDestructive
-							isBusy={ busy }
-							disabled={ busy }
-							onClick={ revoke }
-						>
-							{ __( 'Revoke access', 'viagent' ) }
-						</Button>
-					</div>
-				</Modal>
+				</ConfirmDialog>
 			) }
 		</>
 	);

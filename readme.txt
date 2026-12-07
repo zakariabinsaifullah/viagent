@@ -1,10 +1,10 @@
-=== Viagent ===
+=== Viagent – MCP Server & AI Agent Connector ===
 Contributors: binsaifullah
 Tags: mcp, ai, ai agent, chatgpt, claude
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,6 +24,7 @@ Viagent is built for site owners, not just developers:
 * **One-click sign-in for Claude.ai and ChatGPT** – paste your connector URL, sign in to WordPress, click Approve. No keys to copy.
 * **One-click install for Cursor and VS Code**, and copy-ready setup for every other app.
 * **A ready-made first message** for each app, so you know exactly what to say to your AI.
+* **See what you're allowing** – a live list shows what the app can and can't do as you choose its access.
 * **Live connection status** – see which apps are connected, and get help finishing a setup that hasn't connected yet.
 
 = Works with your favourite AI apps =
@@ -54,9 +55,9 @@ AI apps that support MCP prompts (such as Claude Desktop, Claude Code and VS Cod
 
 = Safe by default =
 
-* **You choose the access** – Read only or Content editor per app, plus Store manager on WooCommerce sites.
-* **Drafts only** – new connections can write and edit drafts, but not publish or delete, until you allow it.
-* **Undo anything** – every action is logged under Activity, and content changes can be undone with one click.
+* **You choose the access** – Read only or Write content per app, plus Store manager on WooCommerce sites.
+* **Drafts only** – new connections can write and edit drafts, but not publish, delete, moderate comments or update orders, until you allow it.
+* **Undo changes** – every action is logged under Activity, and most content changes can be undone with one click.
 * **Trash, not delete** – deleted content goes to the trash. Permanent deletion is off unless you turn it on.
 * **Never more than an Editor** – an AI app never gets more than Editor-level access (plus store capabilities on WooCommerce sites), even if an administrator connected it. It cannot manage plugins, themes, users or settings, update WordPress, edit files, import or export, or administer a network. It also cannot change your site address, admin email, user registration and roles, or Viagent's own safety settings. Site administration stays in your hands in the WordPress dashboard.
 * **Pause switch** – block every AI app instantly, and resume when you're ready.
@@ -132,7 +133,18 @@ Nothing is removed unless you turn on **Delete all Viagent data** under **Tools 
 
 = Where is the source code of the admin screens? =
 
-The readable JavaScript and SCSS source is included in the `src` folder. The compiled files in `build` are created with @wordpress/scripts. The full development setup is in the [Viagent GitHub repository](https://github.com/zakariabinsaifullah/viagent). Clone it, then run `npm install && npm run build`.
+The compiled files in `build` are created with @wordpress/scripts. The readable JavaScript and SCSS source and the full development setup are in the [Viagent GitHub repository](https://github.com/zakariabinsaifullah/viagent) (in the `src` folder). Clone it, then run `npm install && npm run build`.
+
+== Screenshots ==
+
+1. Overview – see which AI apps can reach your site and what they changed, and pause them all with the switch on the line.
+2. Connect an app – find your AI app: Claude, ChatGPT, Cursor, VS Code, Codex, Gemini CLI and more.
+3. Choose what the app may do, and see exactly what it can and can't do before you connect it.
+4. Step-by-step setup written for the exact app you chose, with a live connection status.
+5. Connections – every connected app and what it can do. Revoke any of them at any time.
+6. Activity – everything AI apps did on your site, day by day, with one-click undo for most content changes.
+7. Tools & permissions – search all tools and switch any of them on or off.
+8. Settings – pause switch, permanent deletion control, connection check and connection details.
 
 == External services ==
 
@@ -141,11 +153,23 @@ Viagent does not send your site's content to AI providers or to its authors, and
 * **AI app sign-in details** (for example chatgpt.com) – when an AI app signs in with a Client ID Metadata Document, Viagent downloads that app's public client description from the web address the app provides (such as `https://chatgpt.com/oauth/…/client.json`) to check where to send you back after you approve. Only a normal download request is sent; no site data. The result is cached for an hour. See the privacy policy of the app you connect, for example [OpenAI's privacy policy](https://openai.com/policies/privacy-policy/).
 * **Web addresses provided by your AI app** – when an AI app uploads an image or file from a link, Viagent downloads that file from the address the app gave. Only a normal download request is sent to that address. Local and private network addresses are blocked.
 
-The connect wizard shows setup snippets and links to each AI app's own documentation (for example docs.anthropic.com, opencode.ai or docs.cursor.com). They are plain links: nothing is loaded from those sites unless you click one.
+The connect wizard shows setup snippets and links to each AI app's own documentation (for example docs.anthropic.com, opencode.ai or docs.cursor.com). The Overview screen has a section for hiring the plugin's developer that links to devzakaria.com. These are all plain links: nothing is loaded from or sent to those sites unless you click one.
 
 AI apps such as Claude, ChatGPT or Cursor connect to your site; your site does not connect to them. The content they read is handled under the privacy policy of the app you use.
 
 == Changelog ==
+
+= 1.1.0 =
+* New dashboard design, with a new logo and simpler navigation that works well on phones.
+* Overview shows your AI apps, your site and the pause switch between them, and refreshes by itself.
+* "Things to ask for": copy a ready-made message for your AI app with one click.
+* The connect wizard has app search, a live list of what the app can and can't do, and a connection status that stays in view.
+* Connections show exactly what each app can do.
+* Activity is grouped by day, in plain language.
+* Tools are grouped in a sidebar, with search across all of them.
+* If an undo or revoke fails, the dialog stays open and says why.
+* The "Content editor" access level is now called "Write content" everywhere.
+* Added a section for hiring the plugin's developer on the Overview screen.
 
 = 1.0.3 =
 * AI connections now have at most Editor-level capabilities (plus WooCommerce product, order and coupon capabilities when WooCommerce is active), even when connected through an administrator account.

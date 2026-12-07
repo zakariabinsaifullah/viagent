@@ -1,1586 +1,2355 @@
-// Viagent admin styles.
+// Color has a job: green means live, amber means waiting or paused, red means
+// something is lost or failed. Actions use the person's own admin color.
 
-$gray-100: #f6f7f7;
-$gray-200: #e0e0e0;
-$gray-600: #646970;
-$gray-900: #1e1e1e;
-$radius: 8px;
-$accent: var(--wp-admin-theme-color, #3858e9);
+.viagent-wrap,
+.viagent-modal {
+	--va-ink: #1c2024;
+	--va-ink-soft: #50575e;
+	--va-ink-faint: #646970;
+	--va-rule: #e3e5e7;
+	--va-wash: #f6f7f7;
+	--va-live: #12804a;
+	--va-hold: #8a5a00;
+	--va-hold-wash: #fdf6e3;
+	--va-stop: #b32d2e;
+	--va-stop-wash: #fcf0f0;
+	--va-action: var(--wp-admin-theme-color, #3858e9);
+	--va-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
 
-.viagent-wrap {
-	margin: 0 20px 0 0;
+$row: 60px; // Must match ROW in line.js.
+$gutter: 24px;
 
-	@media (max-width: 782px) {
-		margin-right: 10px;
+@mixin focus-ring($offset: 0) {
+
+	&:focus-visible {
+		outline: 2px solid var(--va-action);
+		outline-offset: $offset;
+		box-shadow: none;
 	}
 }
 
-.viagent-app {
-	max-width: 1120px;
-	margin: 0 auto;
-	padding: 24px 0 48px;
-	color: $gray-900;
+@mixin plain-button {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+// Two lines of text: a name and what goes with it.
+@mixin name-and-note {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+
+	> strong {
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 1.4;
+	}
+
+	> span {
+		color: var(--va-ink-faint);
+		font-size: 13px;
+		line-height: 1.45;
+	}
+}
+
+// ---------------------------------------------------------------- Page shell
+
+.wrap.viagent-wrap {
+	margin: 0;
+	margin-inline-start: -20px;
+	color: var(--va-ink);
+	font-size: 14px;
+	line-height: 1.5;
+
+	@media (max-width: 782px) {
+		margin-inline-start: -10px;
+	}
+
+	.components-button:not(.is-link) {
+		border-radius: 6px;
+	}
+
+	.components-notice {
+		margin: 0 0 16px;
+		border-radius: 6px;
+	}
+
+	.components-button.is-link.has-icon.has-text {
+		padding: 0;
+	}
+
+	.components-base-control__label {
+		font-size: 13px;
+		font-weight: 500;
+		text-transform: none;
+	}
+
+	// WordPress sets these colors from JavaScript, after this stylesheet.
+	.components-input-control__container:not(:focus-within) .components-input-control__backdrop {
+		border-color: #8c8f94;
+	}
+
+	.components-input-control__backdrop {
+		border-radius: 6px;
+	}
+}
+
+// Element defaults, kept weak so any class can override them.
+:where(.viagent-wrap, .viagent-modal) {
+
+	h1,
+	h2,
+	h3,
+	p,
+	ul,
+	ol,
+	dl,
+	dd,
+	fieldset {
+		margin: 0;
+		padding: 0;
+	}
 
 	h1,
 	h2,
 	h3 {
-		color: $gray-900;
-		margin: 0;
+		color: var(--va-ink);
+		font-weight: 600;
+		text-wrap: balance;
+	}
+
+	h2 {
+		font-size: 24px;
+		line-height: 1.25;
+		letter-spacing: -0.015em;
+	}
+
+	h3 {
+		font-size: 15px;
+		line-height: 1.4;
 	}
 
 	p {
+		font-size: inherit;
+		text-wrap: pretty;
+	}
+
+	ul,
+	fieldset {
+		border: 0;
+		list-style: none;
+	}
+
+	li {
 		margin: 0;
+	}
+}
+
+.viagent-loading {
+	padding: 24px;
+}
+
+.viagent-app {
+	box-sizing: border-box;
+	max-width: 1128px;
+	margin: 0 auto;
+	padding: 32px $gutter 64px;
+
+	@media (max-width: 600px) {
+		padding: 24px 16px 48px;
 	}
 }
 
 .viagent-muted {
-	color: $gray-600;
+	color: var(--va-ink-faint);
 	font-size: 13px;
 }
 
-// Header.
-.viagent-header {
-	display: flex;
-	align-items: center;
-	gap: 14px;
-	flex-wrap: wrap;
-	margin-bottom: 20px;
+.viagent-panel {
+	overflow: hidden;
+	border: 1px solid var(--va-rule);
+	border-radius: 10px;
+	background: #fff;
 
-	h1 {
-		font-size: 26px;
-		font-weight: 650;
-		line-height: 1.2;
-		letter-spacing: -0.01em;
-		padding: 0;
+	&__header {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 16px;
+		padding: 18px 20px 12px;
 	}
 
-	.viagent-status {
-		margin-left: auto;
-	}
-
-	p {
-		color: $gray-600;
-		font-size: 14px;
-		margin-top: 4px;
+	&__empty {
+		padding: 4px 20px 24px;
+		color: var(--va-ink-faint);
 	}
 }
 
-.viagent-status {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	padding: 6px 14px;
-	border-radius: 999px;
-	font-weight: 500;
-	background: #edfaef;
-	color: #00632b;
-
-	&__dot {
-		width: 8px;
-		height: 8px;
-		border-radius: 50%;
-		background: currentColor;
-	}
-
-	&.is-paused {
-		background: #fcf9e8;
-		color: #8a6100;
-	}
-
-	.components-button.is-link {
-		color: inherit;
-		font-weight: 600;
-	}
-}
-
-// Navigation.
-.viagent-nav {
-	display: flex;
-	gap: 4px;
-	border-bottom: 1px solid $gray-200;
-	margin-bottom: 24px;
-	overflow-x: auto;
-
-	a {
-		padding: 12px 16px;
-		text-decoration: none;
-		color: $gray-600;
-		font-weight: 500;
-		border-bottom: 2px solid transparent;
-		margin-bottom: -1px;
-		white-space: nowrap;
-
-		&:hover {
-			color: $gray-900;
-		}
-
-		&:focus {
-			box-shadow: none;
-			outline: 2px solid $accent;
-			outline-offset: -2px;
-		}
-
-		&.is-active {
-			color: $gray-900;
-			border-bottom-color: $accent;
-		}
-	}
-}
-
-// Screen header.
 .viagent-screen-header {
 	display: flex;
-	justify-content: space-between;
-	align-items: flex-start;
-	gap: 16px;
-	margin-bottom: 20px;
-
-	h2 {
-		font-size: 20px;
-		font-weight: 600;
-	}
-
-	p {
-		color: $gray-600;
-		margin-top: 4px;
-		max-width: 680px;
-	}
-}
-
-.components-notice {
-	margin: 0 0 16px;
-}
-
-.components-card__header h3 {
-	font-size: 15px;
-	font-weight: 600;
-}
-
-// Badges.
-.viagent-badge {
-	display: inline-flex;
-	align-items: center;
-	padding: 2px 8px;
-	border-radius: 999px;
-	font-size: 12px;
-	font-weight: 500;
-	line-height: 18px;
-	white-space: nowrap;
-	background: #f0f0f1;
-	color: #3c434a;
-
-	&.is-success {
-		background: #edfaef;
-		color: #00632b;
-	}
-
-	&.is-info {
-		background: #f0f6fc;
-		color: #0a4b78;
-	}
-
-	&.is-warning {
-		background: #fcf9e8;
-		color: #8a6100;
-	}
-
-	&.is-danger {
-		background: #fcf0f1;
-		color: #8a2424;
-	}
-}
-
-// App monogram.
-.viagent-mark {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	flex-shrink: 0;
-	color: #fff;
-	font-weight: 700;
-	border-radius: 10px;
-	letter-spacing: 0.02em;
-
-	&--large {
-		width: 40px;
-		height: 40px;
-		font-size: 15px;
-	}
-
-	&--small {
-		width: 32px;
-		height: 32px;
-		font-size: 12px;
-		border-radius: 8px;
-	}
-}
-
-// Wizard.
-.viagent-steps {
-	display: flex;
-	gap: 8px;
-	list-style: none;
-	margin: 0 0 16px;
-	padding: 0;
 	flex-wrap: wrap;
-
-	li {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		margin: 0;
-		color: $gray-600;
-		font-weight: 500;
-
-		&:not(:last-child)::after {
-			content: "";
-			width: 32px;
-			height: 1px;
-			background: $gray-200;
-			margin-left: 8px;
-		}
-
-		&.is-current {
-			color: $gray-900;
-		}
-
-		&.is-current .viagent-steps__number,
-		&.is-done .viagent-steps__number {
-			background: $accent;
-			color: #fff;
-			border-color: transparent;
-		}
-	}
-
-	&__number {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 24px;
-		height: 24px;
-		border-radius: 50%;
-		border: 1px solid $gray-200;
-		font-size: 12px;
-	}
-}
-
-.viagent-connect__body {
-	padding: 32px !important;
-
-	@media (max-width: 600px) {
-		padding: 20px !important;
-	}
-}
-
-.viagent-connect__title {
-	display: flex;
-	align-items: center;
-	gap: 12px;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px 32px;
 	margin-bottom: 24px;
 
-	h2 {
-		font-size: 22px;
-		font-weight: 600;
-	}
-}
-
-.viagent-group-title {
-	font-size: 12px !important;
-	text-transform: uppercase;
-	letter-spacing: 0.06em;
-	color: $gray-600 !important;
-	margin: 24px 0 10px !important;
-}
-
-.viagent-client-groups section:first-child .viagent-group-title {
-	margin-top: 0 !important;
-}
-
-.viagent-client-grid {
-	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: 14px;
-
-	@media (max-width: 1100px) {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
-
-	@media (max-width: 860px) {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	@media (max-width: 480px) {
-		grid-template-columns: 1fr;
-	}
-}
-
-.viagent-client {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	min-height: 168px;
-	padding: 18px 18px 14px;
-	background: linear-gradient(180deg, #fff 0%, #fbfbfc 100%);
-	border: 1px solid #e4e5e7;
-	border-radius: 14px;
-	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
-	text-align: left;
-	cursor: pointer;
-	font: inherit;
-	transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
-
-	&:hover:not(:disabled),
-	&:focus-visible {
-		border-color: $accent;
-		box-shadow: 0 10px 24px -12px rgba(16, 24, 40, 0.25), 0 0 0 1px $accent;
-		outline: none;
-		transform: translateY(-2px);
-
-		.viagent-client__arrow {
-			opacity: 1;
-			transform: translateX(0);
-		}
-	}
-
-	&:disabled {
-		cursor: not-allowed;
-		background: $gray-100;
-		box-shadow: none;
-
-		.viagent-mark {
-			filter: grayscale(0.6);
-			opacity: 0.6;
-		}
-	}
-
-	&.has-connected {
-		border-color: #b8e6c3;
-	}
-
-	&.has-waiting {
-		border-color: #f0d68a;
-	}
-
-	.viagent-mark {
-		width: 44px;
-		height: 44px;
-		border-radius: 12px;
-		font-size: 15px;
-		box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15), 0 4px 10px -4px rgba(16, 24, 40, 0.35);
-	}
-
-	&__top {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 8px;
-		width: 100%;
-		margin-bottom: 14px;
-	}
-
-	&__name {
-		font-size: 15px;
-		font-weight: 600;
-		line-height: 1.35;
-		color: $gray-900;
-		margin-bottom: 4px;
-	}
-
-	&__tagline {
-		display: -webkit-box;
-		-webkit-line-clamp: 2;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
-		color: $gray-600;
-		font-size: 12.5px;
-		line-height: 1.5;
-	}
-
-	&__footer {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 8px;
-		width: 100%;
-		margin-top: auto;
-		padding-top: 12px;
-	}
-
-	&__status {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		font-size: 12px;
-		font-weight: 500;
-
-		&::before {
-			content: "";
-			width: 7px;
-			height: 7px;
-			border-radius: 50%;
-			background: currentColor;
-		}
-
-		&.is-connected {
-			color: #00873b;
-		}
-
-		&.is-waiting {
-			color: #996800;
-		}
-	}
-
-	&__arrow {
-		margin-left: auto;
-		color: $accent;
-		font-size: 16px;
-		opacity: 0;
-		transform: translateX(-4px);
-		transition: opacity 0.15s ease, transform 0.15s ease;
-	}
-}
-
-.viagent-waiting-notice {
-	margin-bottom: 20px !important;
-}
-
-// Numbered sections in the connect steps.
-.viagent-section {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-	padding: 20px;
-	border: 1px solid $gray-200;
-	border-radius: 12px;
-	background: #fff;
-
-	&__title {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		margin: 0;
-		font-size: 15px !important;
-		font-weight: 600;
-	}
-
-	&__number {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		width: 26px;
-		height: 26px;
-		border-radius: 50%;
-		background: $accent;
-		color: #fff;
-		font-size: 13px;
-		font-weight: 600;
-	}
-
-	&__body {
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-		padding-left: 36px;
-
-		@media (max-width: 600px) {
-			padding-left: 0;
-		}
-
-		> p {
-			margin: 0;
-			font-size: 14px;
-			line-height: 1.6;
-		}
-
-		.components-notice {
-			margin: 0;
-		}
-	}
-}
-
-.viagent-first-prompt {
-	display: flex;
-	align-items: center;
-	gap: 16px;
-	padding: 16px 18px;
-	border-radius: 10px;
-	background: #f6f8ff;
-	border: 1px solid #d9e0ff;
-
 	p {
-		flex: 1;
-		margin: 0;
-		font-size: 15px;
-		line-height: 1.55;
-		color: $gray-900;
-	}
-
-	@media (max-width: 600px) {
-		flex-direction: column;
-		align-items: flex-start;
-	}
-}
-
-.viagent-inline-code {
-	display: inline-block;
-	margin-top: 6px;
-	padding: 2px 6px;
-	background: rgba(0, 0, 0, 0.06);
-	border-radius: 4px;
-}
-
-.viagent-help-modal {
-	max-width: 640px;
-}
-
-.viagent-access {
-	display: flex;
-	flex-direction: column;
-	gap: 20px;
-
-	&__cards {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-		gap: 12px;
-	}
-}
-
-.viagent-access-card {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	padding: 18px;
-	background: #fff;
-	border: 1px solid $gray-200;
-	border-radius: $radius;
-	text-align: left;
-	cursor: pointer;
-	font: inherit;
-
-	&:hover,
-	&:focus-visible {
-		border-color: $accent;
-		outline: none;
-	}
-
-	&.is-selected {
-		border-color: $accent;
-		box-shadow: 0 0 0 1px $accent;
-		background: #f6f8ff;
-	}
-
-	&__title {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 8px;
-		font-size: 15px;
-		font-weight: 600;
-	}
-
-	&__description {
-		color: #3c434a;
-		line-height: 1.5;
-	}
-
-	&__example {
-		color: $gray-600;
-		font-style: italic;
-		font-size: 12px;
+		max-width: 66ch;
+		margin-top: 6px;
+		color: var(--va-ink-soft);
 	}
 }
 
 .viagent-actions {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: flex-end;
 	gap: 8px;
-	margin-top: 8px;
 }
 
-// Connect step 3.
-.viagent-connect-steps {
+.viagent-empty {
+	padding: 48px 24px;
+	text-align: center;
+
+	p {
+		margin: 4px 0 16px;
+		color: var(--va-ink-soft);
+	}
+
+	> p:only-child {
+		margin: 0;
+	}
+}
+
+.viagent-toast {
+	position: fixed;
+	inset-block-end: 24px;
+	inset-inline: 16px;
+	z-index: 100;
 	display: flex;
-	flex-direction: column;
-	gap: 16px;
+	justify-content: center;
+	pointer-events: none;
+
+	> * {
+		pointer-events: auto;
+	}
+}
+
+.viagent-toast .components-snackbar {
+	padding: 14px 18px;
+	border-radius: 8px;
+	background: var(--va-ink);
+	backdrop-filter: none;
+
+	.components-snackbar__action {
+		font-weight: 600;
+		text-underline-offset: 3px;
+	}
+}
+
+// ------------------------------------------------------------------- Popups
+
+.viagent-modal-overlay {
+	background-color: rgba(28, 32, 36, 0.5);
+}
+
+.components-modal__frame.viagent-modal {
+	border-radius: 14px 14px 0 0;
+	color: var(--va-ink);
+	font-size: 14px;
+	line-height: 1.5;
+
+	&.has-size-small {
+		max-width: 440px;
+	}
+
+	&.has-size-medium {
+		max-width: 600px;
+	}
+
+	@media (min-width: 600px) {
+		max-height: calc(100% - 96px);
+		border-radius: 14px;
+	}
+
+	.components-modal__header-heading {
+		font-size: 18px;
+		letter-spacing: -0.01em;
+		line-height: 1.3;
+	}
+
+	.components-modal__header-heading-container {
+		gap: 12px;
+	}
+
+	.components-modal__content {
+		padding: 0;
+	}
+
+	.components-button:not(.is-link) {
+		border-radius: 6px;
+	}
 
 	.components-notice {
 		margin: 0;
-	}
-}
-
-.viagent-deeplink {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	flex-wrap: wrap;
-}
-
-.viagent-instructions {
-	margin: 0 0 0 20px;
-
-	li {
-		margin-bottom: 6px;
-		font-size: 14px;
-		line-height: 1.5;
-	}
-}
-
-.viagent-code {
-	border-radius: $radius;
-	overflow: hidden;
-	background: #1e1e1e;
-
-	&__bar {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding: 6px 8px 6px 14px;
-		background: #2c2c2c;
-		color: #c3c4c7;
-		font-size: 12px;
-	}
-
-	pre {
-		margin: 0;
-		padding: 14px;
-		overflow-x: auto;
-		color: #f0f0f1;
-		font-size: 13px;
-		line-height: 1.6;
-	}
-
-	code {
-		background: none;
-		color: inherit;
-		padding: 0;
-		white-space: pre;
-	}
-}
-
-.viagent-field {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	margin-bottom: 12px;
-
-	&__label {
-		font-weight: 500;
-		font-size: 13px;
-	}
-
-	&__row {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-	}
-
-	&__value {
-		flex: 1;
-		min-width: 0;
-		padding: 8px 10px;
-		border: 1px solid $gray-200;
-		border-radius: 4px;
-		background: $gray-100;
-		overflow-x: auto;
-		white-space: nowrap;
-		font-size: 13px;
-	}
-
-	&.is-secret .viagent-field__value {
-		background: #fcf9e8;
-		border-color: #f0c33c;
-	}
-}
-
-.viagent-details {
-	border: 1px solid $gray-200;
-	border-radius: $radius;
-	padding: 12px 16px;
-
-	summary {
-		cursor: pointer;
-		font-weight: 500;
-	}
-
-	&[open] summary {
-		margin-bottom: 12px;
-	}
-}
-
-.viagent-waiting {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	padding: 16px;
-	border-radius: $radius;
-	background: $gray-100;
-
-	.components-spinner {
-		margin: 0;
-	}
-
-	p {
-		color: $gray-600;
-		margin-top: 2px;
-	}
-}
-
-.viagent-success {
-	padding: 24px;
-	border-radius: $radius;
-	background: #edfaef;
-	text-align: center;
-
-	&__icon {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 44px;
-		height: 44px;
-		border-radius: 50%;
-		background: #00a32a;
-		color: #fff;
-		font-size: 22px;
-		margin-bottom: 8px;
-	}
-
-	h3 {
-		font-size: 18px;
-		margin-bottom: 8px;
-	}
-
-	.viagent-actions {
-		justify-content: center;
-	}
-}
-
-.viagent-prompts {
-	list-style: none;
-	margin: 12px auto;
-	padding: 0;
-	max-width: 640px;
-	text-align: left;
-
-	li {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		padding: 10px 12px;
-		margin-bottom: 8px;
 		border-radius: 6px;
-		background: #fff;
 	}
 }
 
-// Lists and tables.
-.viagent-empty {
-	padding: 40px;
-	text-align: center;
+.viagent-modal {
 
-	h3 {
-		margin-bottom: 8px;
+	&__body {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 16px;
+		padding: 0 24px 24px;
+
+		.viagent-section:last-child {
+			padding-bottom: 0;
+		}
+
+		.viagent-connect-steps > .components-notice {
+			margin-bottom: 20px;
+		}
 	}
 
-	p {
-		color: $gray-600;
-		margin-bottom: 16px;
+	&__footer {
+		position: sticky;
+		bottom: 0;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 8px;
+		padding: 14px 24px;
+		border-top: 1px solid var(--va-rule);
+		background: var(--va-wash);
+
+		> p {
+			flex: 1;
+			padding-inline-end: 12px;
+		}
+
+		.components-button {
+			flex-shrink: 0;
+		}
+
+		// On phones the popup is a sheet, with buttons in thumb reach.
+		@media (max-width: 599px) {
+			flex-wrap: wrap;
+			padding: 14px 16px 20px;
+
+			> p {
+				flex-basis: 100%;
+				padding: 0;
+			}
+
+			.components-button {
+				flex: 1;
+				justify-content: center;
+				min-height: 44px;
+			}
+		}
 	}
-}
 
-.viagent-list__row {
-	display: flex;
-	align-items: center;
-	gap: 14px;
-	padding: 14px 18px;
-
-	&:not(:last-child) {
-		border-bottom: 1px solid $gray-200;
-	}
-
-	@media (max-width: 782px) {
-		flex-wrap: wrap;
-	}
-}
-
-.viagent-list__main {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-	flex: 1;
-	min-width: 180px;
-}
-
-.viagent-list__badges {
-	display: flex;
-	gap: 6px;
-}
-
-.viagent-list__meta {
-	color: $gray-600;
-	font-size: 13px;
-	min-width: 120px;
-}
-
-.viagent-tool-groups {
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-
-	.components-card__header {
+	// The change being undone.
+	&__subject {
+		display: flex;
+		align-items: center;
 		gap: 12px;
+		padding: 12px 14px;
+		border: 1px solid var(--va-rule);
+		border-radius: 8px;
+
+		> svg {
+			flex-shrink: 0;
+			color: var(--va-ink-faint);
+			fill: currentcolor;
+		}
+
+		> span {
+
+			@include name-and-note;
+			flex: 1;
+		}
+
+		time {
+			flex-shrink: 0;
+			color: var(--va-ink-faint);
+			font-size: 13px;
+		}
 	}
 }
 
-.viagent-tool-list {
-	padding: 0 !important;
-}
-
-.viagent-tool {
+// The app's line to the site, in two halves that part before it is revoked.
+.viagent-cut {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-	padding: 14px 24px;
+	padding: 20px 24px;
+	border-radius: 8px;
+	background: var(--va-wash);
 
-	&:not(:last-child) {
-		border-bottom: 1px solid $gray-100;
+	> span:not(.viagent-mark) {
+		flex: 1;
+		height: 2px;
+		background: #a7aaad;
+		transition: transform 0.25s var(--va-ease), background-color 0.15s;
+
+		&.is-live {
+			background: var(--va-live);
+		}
+	}
+
+	.viagent-mark {
+		margin-inline-end: 10px;
+	}
+
+	> svg {
+		margin-inline-start: 10px;
+	}
+}
+
+.viagent-modal:has(.viagent-modal__confirm:is(:hover, :focus-visible, .is-busy)) .viagent-cut > span:not(.viagent-mark) {
+	background: var(--va-stop);
+	transform: rotate(10deg) scaleX(0.86);
+	transform-origin: left;
+
+	+ span {
+		transform: rotate(-10deg) scaleX(0.86);
+		transform-origin: right;
+	}
+}
+
+.viagent-skeleton {
+	padding: 8px 20px;
+
+	> div {
+		height: 14px;
+		margin: 18px 0;
+		border-radius: 4px;
+		background: #eceeef;
+		animation: viagent-breathe 1.4s ease-in-out infinite alternate;
+
+		&:nth-child(even) {
+			width: 70%;
+		}
+
+		&:nth-child(3n) {
+			width: 45%;
+		}
+	}
+}
+
+@keyframes viagent-breathe {
+
+	to {
+		opacity: 0.45;
+	}
+}
+
+// ------------------------------------------------------------------- Top bar
+
+.viagent-bar {
+	position: sticky;
+	top: var(--wp-admin--admin-bar--height, 32px);
+	z-index: 99;
+	border-bottom: 1px solid var(--va-rule);
+	background: #fff;
+
+	&__inner {
+		display: flex;
+		align-items: center;
+		gap: 0 24px;
+		box-sizing: border-box;
+		max-width: 1128px;
+		min-height: 64px;
+		margin: 0 auto;
+		padding: 0 $gutter;
+	}
+
+	h1 {
+		padding: 0;
+		font-size: 18px;
+		font-weight: 600;
+		letter-spacing: -0.015em;
+		line-height: 1;
+
+		a {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			border-radius: 8px;
+			color: var(--va-ink);
+			text-decoration: none;
+
+			@include focus-ring(3px);
+		}
+	}
+
+	nav {
+		position: relative;
+		display: flex;
+		align-self: stretch;
+		min-width: 0;
+		overflow-x: auto;
+		scrollbar-width: none;
+
+		// The underline. Its position is set in bar.js.
+		> i {
+			position: absolute;
+			bottom: 0;
+			height: 2px;
+			background: var(--va-ink);
+			transition: left 0.22s var(--va-ease), width 0.22s var(--va-ease);
+		}
+	}
+
+	nav a {
+		display: flex;
+		align-items: center;
+		min-height: 48px;
+		color: var(--va-ink-soft);
+		font-size: 14px;
+		font-weight: 500;
+		text-decoration: none;
+		white-space: nowrap;
+
+		> span {
+			padding: 7px 12px;
+			border-radius: 6px;
+			line-height: 20px;
+			transition: background-color 0.12s;
+		}
+
+		&:hover > span {
+			background: #eff0f1;
+		}
+
+		&:hover,
+		&[aria-current] {
+			color: var(--va-ink);
+		}
+
+		&:focus {
+			outline: none;
+			box-shadow: none;
+		}
+
+		&:focus-visible > span {
+			outline: 2px solid var(--va-action);
+			outline-offset: -2px;
+		}
+	}
+
+	&__count {
+		margin-inline-start: 6px;
+		color: var(--va-ink-faint);
+		font-weight: 400;
+		font-variant-numeric: tabular-nums;
+	}
+
+	&__end {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		gap: 20px;
+		margin-inline-start: auto;
+	}
+
+	@media (max-width: 1060px) {
+
+		&__inner {
+			flex-wrap: wrap;
+			padding-top: 10px;
+		}
+
+		nav {
+			order: 3;
+			width: calc(100% + 24px);
+			margin-inline: -12px;
+		}
+
+		&__end {
+			min-height: 40px;
+		}
+	}
+
+	// Two rows are too tall to keep on screen on a phone.
+	@media (max-width: 782px) {
+		position: static;
+	}
+
+	@media (max-width: 600px) {
+
+		&__inner {
+			column-gap: 8px;
+			padding: 10px 16px 0;
+		}
+
+		h1 a {
+			gap: 8px;
+			font-size: 16px;
+		}
+
+		nav {
+			width: calc(100% + 16px);
+			margin-inline: -8px;
+		}
+
+		nav a {
+			font-size: 13px;
+
+			> span {
+				padding-inline: 8px;
+			}
+		}
+
+		&__end {
+			gap: 10px;
+
+			.components-button.has-icon.has-text {
+				padding-inline: 10px;
+
+				svg {
+					display: none;
+				}
+			}
+		}
+
+		// Little room here: the switch speaks up only when access is paused.
+		.viagent-switch[aria-checked="true"] .viagent-switch__label {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+
+		&.is-paused .viagent-switch__label {
+			max-width: 64px;
+			font-size: 12px;
+			line-height: 1.2;
+		}
+	}
+}
+
+.viagent-logo {
+	flex-shrink: 0;
+
+	// Like the line: green, and switched on, while AI apps can get through.
+	rect {
+		fill: var(--va-live);
+		transition: fill 0.2s;
+	}
+
+	circle {
+		transition: transform 0.25s var(--va-ease);
+	}
+
+	.is-paused & rect {
+		fill: #787c82;
+	}
+
+	.is-paused & circle {
+		transform: translate(-15px, 30px);
+	}
+}
+
+// -------------------------------------------------------------------- Switch
+
+.viagent-switch {
+
+	@include plain-button;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	border-radius: 6px;
+	font-size: 13px;
+
+	@include focus-ring(2px);
+
+	&__track {
+		box-sizing: border-box;
+		width: 34px;
+		height: 20px;
+		padding: 3px;
+		border-radius: 10px;
+		background: #8c8f94;
+		transition: background-color 0.2s;
+	}
+
+	&__knob {
+		display: block;
+		width: 14px;
+		height: 14px;
+		border-radius: 50%;
+		background: #fff;
+		transition: transform 0.2s var(--va-ease);
+	}
+
+	&[aria-checked="true"] &__track {
+		background: var(--va-live);
+	}
+
+	&[aria-checked="true"] &__knob {
+		transform: translateX(14px);
+	}
+
+	&[aria-checked="false"] &__label {
+		color: var(--va-hold);
+		font-weight: 500;
+	}
+
+	&:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+}
+
+// ------------------------------------------------------------------ The line
+
+.viagent-status {
+	padding: 28px 28px 24px;
+
+	> p {
+		margin-top: 4px;
+		color: var(--va-ink-soft);
+	}
+
+	@media (max-width: 600px) {
+		padding: 20px 16px;
+	}
+}
+
+.viagent-line {
+	display: grid;
+	grid-template-columns: minmax(300px, 380px) minmax(60px, 1fr) auto minmax(40px, 0.6fr) minmax(0, max-content);
+	align-items: center;
+	min-height: 132px;
+	margin-top: 16px;
+
+	&__apps > li {
+		height: $row;
+
+		> button {
+
+			@include plain-button;
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			box-sizing: border-box;
+			width: 100%;
+			height: 100%;
+			padding: 0 12px;
+			border-radius: 8px;
+			transition: background-color 0.12s;
+
+			&:hover {
+				background: var(--va-wash);
+			}
+
+			@include focus-ring(-2px);
+		}
+	}
+
+	&__apps {
+		margin-inline-start: -12px;
 	}
 
 	&__text {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
 
-		> span {
-			color: $gray-600;
-			font-size: 13px;
-		}
-	}
-
-	&__badges {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 6px;
-		margin-top: 2px;
-
-		code {
-			font-size: 11px;
-			background: none;
-			color: $gray-600;
-		}
-	}
-}
-
-.viagent-table-card {
-	overflow-x: auto;
-}
-
-.viagent-table {
-	width: 100%;
-	border-collapse: collapse;
-
-	th,
-	td {
-		padding: 12px 16px;
-		text-align: left;
-		border-bottom: 1px solid $gray-100;
-		vertical-align: middle;
-	}
-
-	th {
-		font-size: 12px;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		color: $gray-600;
-		font-weight: 500;
-	}
-
-	td .viagent-badge + .viagent-badge {
-		margin-left: 4px;
-	}
-
-	&__actions {
-		text-align: right !important;
-	}
-
-	&__details td {
-		background: $gray-100;
-
-		pre {
-			margin: 0 0 8px;
-			white-space: pre-wrap;
-			word-break: break-word;
-			font-size: 12px;
-			max-height: 280px;
-			overflow: auto;
-		}
-	}
-}
-
-.viagent-link-button {
-	background: none;
-	border: 0;
-	padding: 0;
-	color: $accent;
-	cursor: pointer;
-	font: inherit;
-	text-decoration: underline;
-}
-
-.viagent-error-text {
-	color: #8a2424 !important;
-	margin-bottom: 8px !important;
-}
-
-.viagent-pagination {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 12px;
-	margin-top: 16px;
-}
-
-// Settings.
-.viagent-settings {
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-
-	&__toggles {
-		display: flex;
-		flex-direction: column;
-		gap: 20px;
-	}
-}
-
-.viagent-health {
-	margin: 0;
-	list-style: none;
-
-	li {
-		display: flex;
-		gap: 14px;
-		padding: 12px 0;
-		margin: 0;
-
-		&:not(:last-child) {
-			border-bottom: 1px solid $gray-100;
-		}
-
-		p {
-			color: #3c434a;
-			margin-top: 2px;
-		}
-	}
-
-	&__status {
-		flex-shrink: 0;
-		width: 64px;
-		padding: 2px 0;
-		border-radius: 999px;
-		text-align: center;
-		font-size: 12px;
-		font-weight: 600;
-		height: fit-content;
-	}
-
-	.is-good .viagent-health__status {
-		background: #edfaef;
-		color: #00632b;
-	}
-
-	.is-info .viagent-health__status {
-		background: #f0f6fc;
-		color: #0a4b78;
-	}
-
-	.is-warning .viagent-health__status {
-		background: #fcf9e8;
-		color: #8a6100;
-	}
-
-	.is-critical .viagent-health__status {
-		background: #fcf0f1;
-		color: #8a2424;
-	}
-
-	&__fix {
-		font-size: 13px;
-		color: $gray-600 !important;
-	}
-}
-
-.viagent-integrations {
-	margin: 12px 0 0;
-	list-style: none;
-
-	li {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		padding: 10px 0;
-		margin: 0;
-
-		&:not(:last-child) {
-			border-bottom: 1px solid $gray-100;
-		}
-	}
-}
-
-
-// ---------------------------------------------------------------------------
-// Design pass: brand, overview, connections, tools, activity, settings.
-// ---------------------------------------------------------------------------
-
-.viagent-header__logo {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	flex-shrink: 0;
-	width: 44px;
-	height: 44px;
-	border-radius: 12px;
-	color: #fff;
-	background: linear-gradient(135deg, #3858e9 0%, #7b5cf0 100%);
-	box-shadow: 0 6px 16px -8px rgba(56, 88, 233, 0.6);
-}
-
-.viagent-header__title {
-	min-width: 0;
-}
-
-.viagent-nav__count {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	min-width: 18px;
-	height: 18px;
-	margin-left: 6px;
-	padding: 0 5px;
-	border-radius: 9px;
-	background: #e7ebfd;
-	color: #2a41b8;
-	font-size: 11px;
-	font-weight: 600;
-	vertical-align: 1px;
-}
-
-.viagent-dot {
-	display: inline-block;
-	flex-shrink: 0;
-	width: 8px;
-	height: 8px;
-	border-radius: 50%;
-	background: $gray-600;
-
-	&.is-success {
-		background: #00a32a;
-		box-shadow: 0 0 0 3px rgba(0, 163, 42, 0.15);
-	}
-
-	&.is-warning {
-		background: #dba617;
-		box-shadow: 0 0 0 3px rgba(219, 166, 23, 0.18);
-	}
-
-	&.is-danger {
-		background: #d63638;
-		box-shadow: 0 0 0 3px rgba(214, 54, 56, 0.15);
-	}
-}
-
-.viagent-mark.is-long {
-	font-size: 11px;
-	letter-spacing: -0.02em;
-}
-
-.viagent-app .components-card {
-	border-radius: 12px;
-	overflow: hidden;
-}
-
-// Overview.
-.viagent-overview {
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-
-	&__grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 16px;
-
-		@media (max-width: 900px) {
-			grid-template-columns: 1fr;
-		}
-	}
-
-	.components-card__header {
-		gap: 12px;
-
-		p {
-			margin-top: 2px;
-		}
-	}
-}
-
-.viagent-hero {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 24px;
-	padding: 28px 32px;
-	border-radius: 16px;
-	color: #fff;
-	background:
-		radial-gradient(120% 140% at 100% 0%, rgba(123, 92, 240, 0.55) 0%, rgba(123, 92, 240, 0) 55%),
-		linear-gradient(135deg, #1d2b7a 0%, #3858e9 100%);
-	box-shadow: 0 18px 40px -24px rgba(29, 43, 122, 0.8);
-
-	&.is-paused {
-		background: linear-gradient(135deg, #5c4a0e 0%, #b38600 100%);
-	}
-
-	h2 {
-		color: #fff !important;
-		font-size: 24px;
-		font-weight: 650;
-		line-height: 1.25;
-		margin: 6px 0 !important;
-	}
-
-	p {
-		color: rgba(255, 255, 255, 0.82);
-		font-size: 14px;
-		max-width: 560px;
-	}
-
-	&__eyebrow {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		padding: 4px 10px;
-		border-radius: 999px;
-		background: rgba(255, 255, 255, 0.14);
-		font-size: 12px;
-		font-weight: 600;
-	}
-
-	&__actions {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		flex-shrink: 0;
-
-		.components-button {
-			justify-content: center;
-			min-width: 180px;
-		}
-
-		.components-button.is-primary {
-			background: #fff;
-			color: #1d2b7a;
-
-			&:hover:not(:disabled) {
-				background: #eef1fd;
-				color: #1d2b7a;
-			}
-		}
-
-		.components-button.is-secondary {
-			background: transparent;
-			color: #fff;
-			box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
-
-			&:hover:not(:disabled) {
-				background: rgba(255, 255, 255, 0.12);
-				color: #fff;
-			}
-		}
-	}
-
-	@media (max-width: 782px) {
-		flex-direction: column;
-		align-items: flex-start;
-		padding: 22px;
-
-		&__actions {
-			width: 100%;
-
-			.components-button {
-				width: 100%;
-			}
-		}
-	}
-}
-
-.viagent-attention {
-	border-left: 3px solid #dba617;
-
-	&__list {
-		padding: 4px 24px !important;
-	}
-
-	&__item {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		padding: 12px 0;
-
-		&:not(:last-child) {
-			border-bottom: 1px solid $gray-100;
-		}
-
-		> span:nth-child(2) {
-			flex: 1;
-			font-size: 13px;
-			line-height: 1.5;
-		}
-	}
-}
-
-.viagent-mini-list {
-	display: flex;
-	flex-direction: column;
-	padding: 4px 24px 8px !important;
-
-	&__row {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		padding: 12px 0;
-
-		&:not(:last-child) {
-			border-bottom: 1px solid $gray-100;
-		}
-	}
-
-	&__main {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
+		@include name-and-note;
 		flex: 1;
-		min-width: 0;
 
-		strong {
-			font-size: 13px;
-			font-weight: 600;
+		> * {
 			overflow: hidden;
 			text-overflow: ellipsis;
 			white-space: nowrap;
 		}
 	}
 
-	> p {
-		padding: 12px 0;
-	}
-}
-
-.viagent-task-grid {
-	display: grid !important;
-	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-	gap: 12px;
-}
-
-.viagent-task {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-	padding: 14px;
-	border-radius: 10px;
-	background: #f6f8ff;
-	border: 1px solid #e3e8fd;
-
-	strong {
+	&__seen {
+		color: var(--va-ink-faint);
 		font-size: 13px;
-	}
-
-	span {
-		color: $gray-600;
-		font-size: 12px;
-		line-height: 1.5;
-	}
-}
-
-// Connections.
-.viagent-conn {
-	display: grid;
-	grid-template-columns: auto minmax(0, 1fr) auto 190px auto;
-	grid-template-areas: "mark main badges status actions";
-	align-items: center;
-	gap: 12px 16px;
-	padding: 16px 20px;
-
-	&:not(:last-child) {
-		border-bottom: 1px solid $gray-100;
-	}
-
-	> .viagent-mark {
-		grid-area: mark;
-	}
-
-	&__main {
-		grid-area: main;
-		display: flex;
-		flex-direction: column;
-		gap: 3px;
-		min-width: 0;
-
-		strong {
-			font-size: 14px;
-		}
-	}
-
-	&__badges {
-		grid-area: badges;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-	}
-
-	&__status {
-		grid-area: status;
-		display: inline-flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 4px 8px;
-		font-size: 13px;
-		color: $gray-600;
+		white-space: nowrap;
 
 		&.is-waiting {
-			color: #8a6100;
-		}
-
-		.components-button.is-link {
-			font-size: 13px;
+			color: var(--va-hold);
 		}
 	}
 
-	&__revoke {
-		grid-area: actions;
+	.viagent-line__socket {
+		color: var(--va-ink-soft);
+
+		&:hover {
+			color: var(--va-ink);
+		}
+
+		.viagent-mark {
+			border: 1px dashed #a7aaad;
+			background: none;
+			color: inherit;
+		}
+
+		svg {
+			fill: currentcolor;
+		}
 	}
 
-	@media (max-width: 960px) {
-		grid-template-columns: auto minmax(0, 1fr) auto;
-		grid-template-areas:
-			"mark main actions"
-			". badges badges"
-			". status status";
-	}
-}
-
-.viagent-empty__icon {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 48px;
-	height: 48px;
-	margin-bottom: 12px;
-	border-radius: 14px;
-	color: #3858e9;
-	background: #eef1fd;
-	font-size: 22px;
-}
-
-// Tools.
-.viagent-toolbar {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 12px;
-	margin-bottom: 16px;
-
-	.components-search-control {
-		flex: 1;
-		min-width: 240px;
+	&__wires,
+	&__trunk {
+		display: block;
+		width: 100%;
+		overflow: visible;
 	}
 
-	.components-base-control {
-		margin: 0;
+	&__wires {
+
+		[dir="rtl"] & {
+			transform: scaleX(-1);
+		}
 	}
 
-	&__summary {
-		color: $gray-600;
-		font-size: 13px;
-		margin-left: auto;
-	}
-}
-
-.viagent-group__header {
-	display: flex;
-	align-items: center;
-	gap: 16px;
-	width: 100%;
-	padding: 18px 24px;
-	border: 0;
-	background: #fff;
-	text-align: left;
-	cursor: pointer;
-	font: inherit;
-	color: inherit;
-
-	&:hover {
-		background: #fafbfc;
+	&__trunk {
+		height: 8px;
 	}
 
-	&:focus-visible {
-		outline: 2px solid $accent;
-		outline-offset: -2px;
+	// On the line the switch is the main control, with its label underneath.
+	.viagent-switch {
+		position: relative;
+		min-height: 44px;
+		padding: 0 6px;
+
+		&__track {
+			width: 64px;
+			height: 36px;
+			padding: 4px;
+			border-radius: 18px;
+		}
+
+		&__knob {
+			width: 28px;
+			height: 28px;
+		}
+
+		&[aria-checked="true"] .viagent-switch__knob {
+			transform: translateX(28px);
+		}
+
+		&__label {
+			position: absolute;
+			top: 100%;
+			left: 50%;
+			transform: translateX(-50%);
+			white-space: nowrap;
+		}
 	}
 
-	&[aria-expanded="true"] {
-		border-bottom: 1px solid $gray-100;
-	}
-}
+	&__site {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		max-width: 220px;
+		padding: 10px 12px;
+		border: 1px solid var(--va-rule);
+		border-radius: 8px;
+		color: var(--va-ink);
+		text-decoration: none;
 
-.viagent-group__text {
-	display: flex;
-	flex-direction: column;
-	gap: 3px;
-	flex: 1;
-	min-width: 0;
+		&:hover {
+			border-color: #a7aaad;
+			color: var(--va-ink);
+		}
 
-	strong {
-		font-size: 15px;
-		font-weight: 600;
-	}
+		@include focus-ring(2px);
 
-	.viagent-muted {
-		font-size: 13px;
-	}
-}
-
-.viagent-group__chevron {
-	flex-shrink: 0;
-	width: 10px;
-	height: 10px;
-	margin-right: 4px;
-	border-right: 2px solid $gray-600;
-	border-bottom: 2px solid $gray-600;
-	transform: rotate(45deg) translate(-2px, -2px);
-	transition: transform 0.15s ease;
-
-	[aria-expanded="true"] > & {
-		transform: rotate(225deg) translate(-2px, -2px);
-	}
-}
-
-// Activity.
-.viagent-link-button {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	color: $gray-900;
-	font-weight: 500;
-	text-decoration: none;
-
-	&:hover {
-		color: $accent;
+		> svg {
+			flex-shrink: 0;
+		}
 	}
 
-	&__chevron {
-		color: $gray-600;
-		font-size: 10px;
-	}
-}
+	@media (max-width: 1100px) {
+		grid-template-columns: 1fr;
+		justify-items: center;
 
-@media (max-width: 782px) {
-	.viagent-table {
-		thead {
+		&__apps {
+			justify-self: stretch;
+			margin-inline: -12px;
+		}
+
+		&__wires,
+		&__trunk {
 			display: none;
 		}
 
-		tr,
-		td {
-			display: block;
+		.viagent-switch {
+			margin: 16px 0 40px;
 		}
 
-		tr {
-			padding: 12px 16px;
-			border-bottom: 1px solid $gray-100;
-		}
-
-		td {
-			display: flex;
-			justify-content: space-between;
-			gap: 12px;
-			padding: 4px 0;
-			border: 0;
-			text-align: right;
-
-			&::before {
-				content: attr(data-label);
-				color: $gray-600;
-				font-size: 12px;
-				text-align: left;
-			}
-		}
-
-		.viagent-table__actions {
-			justify-content: flex-end;
-			padding-top: 8px;
-
-			&::before {
-				display: none;
-			}
-		}
-
-		.viagent-table__details td {
-			display: block;
-			text-align: left;
-
-			&::before {
-				display: none;
-			}
+		&__site {
+			box-sizing: border-box;
+			justify-self: stretch;
+			max-width: none;
 		}
 	}
 }
 
-// Settings.
-.viagent-danger-toggle {
-	padding: 12px 14px;
-	margin: 0 -14px;
-	border-radius: 8px;
-	transition: background 0.15s ease;
+.viagent-wire {
 
-	&.is-on {
-		background: #fcf0f1;
-
-		.components-form-toggle.is-checked .components-form-toggle__track {
-			background: #d63638;
-			border-color: #d63638;
-		}
+	path {
+		fill: none;
+		stroke: #c3c4c7;
+		stroke-width: 1.5;
+		vector-effect: non-scaling-stroke;
+		transition: stroke 0.2s, opacity 0.2s;
 	}
 
-	&__warning {
-		margin: 8px 0 0 !important;
-		color: #8a2424;
+	&.is-open path {
+		stroke-dasharray: 3 5;
+	}
+
+	&.is-live path {
+		stroke: var(--va-live);
+		stroke-width: 2;
+	}
+
+	// Pointing at an app picks out its own wire.
+	.has-active &.is-live:not(.is-active) path {
+		opacity: 0.25;
+	}
+
+	path.viagent-wire__current {
+		stroke: #a5e6c3;
+		stroke-dasharray: 6 18;
+		stroke-linecap: round;
+		animation: viagent-current 0.7s linear infinite;
+	}
+}
+
+@keyframes viagent-current {
+
+	from {
+		stroke-dashoffset: 24;
+	}
+
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+// ------------------------------------------------------------- Shared pieces
+
+.viagent-mark {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	box-sizing: border-box;
+	width: 36px;
+	height: 36px;
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--mark, #646970) 13%, #fff);
+	color: color-mix(in srgb, var(--mark, #646970) 68%, #000);
+	font-size: 13px;
+	font-weight: 600;
+
+	&.is-long {
+		font-size: 11px;
+		letter-spacing: -0.02em;
+	}
+}
+
+.viagent-badge {
+	padding: 1px 7px;
+	border-radius: 4px;
+	background: #eff0f1;
+	color: var(--va-ink-soft);
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 18px;
+	white-space: nowrap;
+
+	&.is-hold {
+		background: var(--va-hold-wash);
+		color: var(--va-hold);
+	}
+
+	&.is-stop {
+		background: var(--va-stop-wash);
+		color: var(--va-stop);
+	}
+}
+
+.viagent-segmented {
+	display: inline-flex;
+	padding: 3px;
+	border-radius: 8px;
+	background: #e4e6e8;
+
+	label {
+		position: relative;
+		cursor: pointer;
+	}
+
+	input[type="radio"] {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+
+	span {
+		display: block;
+		padding: 0 14px;
+		border-radius: 5px;
+		color: var(--va-ink-soft);
+		font-size: 13px;
+		line-height: 32px;
+	}
+
+	label:hover span {
+		color: var(--va-ink);
+	}
+
+	input:checked + span {
+		background: #fff;
+		color: var(--va-ink);
+		font-weight: 500;
+	}
+
+	input:focus-visible + span {
+		outline: 2px solid var(--va-action);
+	}
+}
+
+.viagent-abilities {
+	display: grid;
+	gap: 8px;
+
+	li {
+		display: flex;
+		gap: 8px;
+		color: var(--va-ink-faint);
+	}
+
+	svg {
+		flex-shrink: 0;
+		color: #8c8f94;
+		fill: currentcolor;
+	}
+
+	.is-allowed {
+		color: var(--va-ink);
+
+		svg {
+			color: var(--va-live);
+			fill: currentcolor;
+		}
+	}
+}
+
+.viagent-chevron {
+	flex-shrink: 0;
+	color: var(--va-ink-faint);
+
+	svg,
+	&:is(svg) {
+		color: var(--va-ink-faint);
+		fill: currentcolor;
+		transition: transform 0.18s var(--va-ease);
+	}
+
+	&[aria-expanded="true"] svg,
+	[aria-expanded="true"] > &:is(svg) {
+		transform: rotate(180deg);
+	}
+}
+
+.viagent-copy.is-copied.is-secondary,
+.viagent-copy.is-copied.is-link {
+	color: var(--va-live);
+}
+
+.viagent-field {
+
+	&__label {
+		display: block;
+		margin-bottom: 6px;
 		font-size: 13px;
 		font-weight: 500;
 	}
+
+	&__row {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	code {
+		flex: 1;
+		min-width: 0;
+		padding: 7px 10px;
+		overflow-x: auto;
+		border-radius: 6px;
+		background: var(--va-wash);
+		font-size: 13px;
+		white-space: nowrap;
+	}
+
+	.viagent-muted {
+		margin-top: 8px;
+	}
 }
 
-@media (max-width: 600px) {
-	.viagent-header {
-		flex-wrap: wrap;
+.viagent-code {
+	overflow: hidden;
+	border: 1px solid var(--va-rule);
+	border-radius: 8px;
+	background: var(--va-wash);
 
-		.viagent-status {
-			margin-left: 0;
+	&__bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 8px;
+		padding-inline-start: 14px;
+		border-bottom: 1px solid var(--va-rule);
+		color: var(--va-ink-soft);
+		font-size: 13px;
+
+		> span {
+			min-width: 0;
+			overflow-wrap: anywhere;
+		}
+
+		.components-button {
+			flex-shrink: 0;
 		}
 	}
 
-	.viagent-screen-header {
-		flex-direction: column;
+	pre {
+		margin: 0;
+		padding: 14px;
+		overflow-x: auto;
+		direction: ltr;
+		text-align: left;
+	}
+
+	code {
+		padding: 0;
+		background: none;
+		font-size: 13px;
+		line-height: 1.6;
+		white-space: pre;
 	}
 }
 
-.viagent-via {
-	display: block;
-	color: $gray-600;
-	font-size: 12px;
+// ------------------------------------------------------------------ Overview
+
+.viagent-overview {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 16px;
+
+	&__grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 340px;
+		align-items: start;
+		gap: 40px;
+		margin-top: 16px;
+
+		@media (max-width: 1100px) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+}
+
+.viagent-attention li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 12px 16px;
+	background: var(--va-hold-wash);
+
+	&:first-child {
+		border-start-start-radius: 10px;
+		border-start-end-radius: 10px;
+	}
+
+	&:last-child {
+		border-end-start-radius: 10px;
+		border-end-end-radius: 10px;
+	}
+
+	+ li {
+		border-top: 1px solid #f0e4c4;
+	}
+
+	> svg {
+		flex-shrink: 0;
+		color: var(--va-hold);
+		fill: currentcolor;
+	}
+
+	> span {
+		flex: 1;
+	}
+
+	.components-button {
+		flex-shrink: 0;
+	}
+}
+
+.viagent-tasks {
+	padding-top: 18px;
+
+	ul {
+		margin: 10px -12px 8px;
+	}
+}
+
+.viagent-task {
+
+	@include plain-button;
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	width: 100%;
+	padding: 10px 12px;
+	border-radius: 8px;
+
+	&:hover {
+		background: #fff;
+	}
+
+	&:active {
+		background: #e4e6e8;
+	}
+
+	@include focus-ring(-2px);
+
+	> span:first-child {
+
+		@include name-and-note;
+		flex: 1;
+	}
+
+	svg {
+		flex-shrink: 0;
+		color: #8c8f94;
+		fill: currentcolor;
+	}
+
+	&:hover svg {
+		color: var(--va-action);
+		fill: currentcolor;
+	}
+}
+
+// ---------------------------------------------------------------------- Hire
+
+// The one dark surface in the app, in the brand's deep green.
+.viagent-hire {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	align-items: center;
+	gap: 32px 48px;
+	margin-top: 32px;
+	padding: 40px;
+	border-radius: 14px;
+	background: #0b3d26;
+	color: #fff;
+
+	h2 {
+		color: #fff;
+		font-size: 28px;
+	}
+
+	&__pitch > p {
+		max-width: 46ch;
+		margin-top: 8px;
+		color: #c5e0d1;
+		font-size: 15px;
+	}
+
+	fieldset {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin: 20px 0;
+	}
+
+	fieldset label {
+		position: relative;
+	}
+
+	input[type="radio"] {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+
+	fieldset label > span:last-child {
+		display: block;
+		padding: 0 14px;
+		border: 1px solid #4c8468;
+		border-radius: 8px;
+		line-height: 38px;
+		transition: background-color 0.12s, color 0.12s;
+	}
+
+	fieldset label:hover > input:not(:checked) + span {
+		background: #155236;
+	}
+
+	input:checked + span:last-child {
+		border-color: #fff;
+		background: #fff;
+		color: #0b3d26;
+		font-weight: 500;
+	}
+
+	input:focus-visible + span:last-child {
+		outline: 2px solid #8ff0b8;
+		outline-offset: 2px;
+	}
+
+	&__pitch > a {
+		border-radius: 2px;
+		color: #fff;
+		text-underline-offset: 4px;
+
+		&:hover {
+			color: #8ff0b8;
+		}
+
+		&:focus-visible {
+			outline: 2px solid #8ff0b8;
+			outline-offset: 3px;
+			box-shadow: none;
+		}
+	}
+
+	&__letter {
+		padding: 20px;
+		border-radius: 10px;
+		background: #fff;
+		color: var(--va-ink);
+	}
+
+	&__to {
+		display: flex;
+		justify-content: space-between;
+		font-weight: 600;
+	}
+
+	textarea {
+		display: block;
+		box-sizing: border-box;
+		width: 100%;
+		margin: 10px 0 16px;
+		padding: 12px 14px;
+		border: 1px solid #8c8f94;
+		border-radius: 6px;
+		color: var(--va-ink);
+		font-size: 14px;
+		line-height: 1.5;
+		resize: vertical;
+	}
+
+	&__send {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	@media (max-width: 1060px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	@media (max-width: 600px) {
+		padding: 28px 16px 16px;
+
+		textarea {
+			font-size: 16px; // Smaller text makes iOS zoom in.
+		}
+
+		&__send .components-button {
+			flex: 1 1 100%;
+			justify-content: center;
+		}
+	}
+}
+
+// ------------------------------------------------------------------- Changes
+
+.viagent-change {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	box-sizing: border-box;
+	min-height: 64px;
+	padding: 8px 20px;
+	border-top: 1px solid #eff0f1;
+
+	:first-child > &:first-child {
+		border-top: 0;
+	}
+
+	&__icon {
+		flex-shrink: 0;
+		height: 20px;
+
+		svg {
+			color: var(--va-ink-faint);
+			fill: currentcolor;
+		}
+
+		.is-failed > & svg {
+			color: var(--va-stop);
+			fill: currentcolor;
+		}
+	}
+
+	&__main {
+
+		@include name-and-note;
+		flex: 1;
+
+		> a {
+			align-self: flex-start;
+			max-width: 100%;
+			color: var(--va-ink);
+			font-weight: 500;
+			text-decoration: none;
+
+			&:hover {
+				color: var(--va-action);
+				text-decoration: underline;
+				text-underline-offset: 3px;
+			}
+		}
+
+		> strong {
+			font-weight: 500;
+		}
+	}
+
+	&.is-undone &__main > :first-child {
+		color: var(--va-ink-faint);
+		text-decoration: line-through;
+	}
+
+	time {
+		color: var(--va-ink-faint);
+		font-size: 13px;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	&__actions {
+		display: flex;
+		justify-content: flex-end;
+		min-width: 84px;
+	}
+
+	.viagent-day &__actions {
+		min-width: 120px;
+	}
+
+	@media (max-width: 600px) {
+		flex-wrap: wrap;
+		gap: 4px 12px;
+		padding: 12px 16px;
+
+		&__main {
+			flex-basis: calc(100% - 32px);
+		}
+
+		time {
+			margin-inline-start: 32px;
+		}
+
+		&__actions,
+		.viagent-day &__actions {
+			min-width: 0;
+			margin-inline-start: auto;
+		}
+	}
+}
+
+.viagent-days {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 28px;
+	transition: opacity 0.15s;
+
+	&.is-loading {
+		opacity: 0.5;
+	}
+}
+
+.viagent-day h3 {
+	margin-bottom: 8px;
+}
+
+.viagent-details-box {
+	padding: 16px 20px;
+	padding-inline-start: 52px;
+	background: var(--va-wash);
+
+	dl {
+		display: grid;
+		gap: 10px;
+		max-height: 360px;
+		margin-bottom: 12px;
+		overflow: auto;
+
+		> div {
+			display: grid;
+			grid-template-columns: 140px minmax(0, 1fr);
+			gap: 4px 16px;
+		}
+	}
+
+	dt {
+		color: var(--va-ink-faint);
+		font-weight: 400;
+	}
+
+	dd {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+
+	@media (max-width: 600px) {
+		padding: 16px;
+
+		dl > div {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+}
+
+.viagent-error-text {
+	margin-bottom: 12px;
+	color: var(--va-stop);
+}
+
+.viagent-pagination {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	margin-top: 24px;
+	font-variant-numeric: tabular-nums;
+}
+
+// --------------------------------------------------------------- Connections
+
+.viagent-conn {
+
+	+ .viagent-conn {
+		border-top: 1px solid #eff0f1;
+	}
+
+	&__row {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding-inline-end: 16px;
+
+		&:hover {
+			background: #fafbfb;
+		}
+	}
+
+	&__toggle {
+
+		@include plain-button;
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: 14px;
+		min-width: 0;
+		padding: 16px 12px 16px 20px;
+
+		@include focus-ring(-2px);
+	}
+
+	&__name {
+
+		@include name-and-note;
+		flex: 1;
+	}
+
+	&__seen {
+		color: var(--va-ink-soft);
+		font-size: 13px;
+	}
+
+	&__more:not([hidden]) {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 24px 40px;
+		padding: 4px 20px 24px 70px;
+	}
+
+	dl {
+		display: grid;
+		grid-template-columns: max-content minmax(0, 1fr);
+		gap: 8px 20px;
+	}
+
+	dt {
+		color: var(--va-ink-faint);
+		font-weight: 400;
+	}
+
+	dd code {
+		overflow-wrap: anywhere;
+		font-size: 12px;
+	}
+
+	dl + .components-button {
+		margin-top: 16px;
+	}
+
+	@media (max-width: 782px) {
+
+		&__toggle {
+			flex-wrap: wrap;
+			gap: 4px 12px;
+			padding-inline-start: 16px;
+
+			.viagent-chevron {
+				display: none;
+			}
+		}
+
+		&__name {
+			flex-basis: calc(100% - 48px);
+		}
+
+		&__seen,
+		&__toggle > .viagent-badge {
+			margin-inline-start: 48px;
+		}
+
+		&__more:not([hidden]) {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 4px 16px 20px;
+		}
+	}
+}
+
+// -------------------------------------------------------------------- Wizard
+
+.viagent-connect {
+
+	> h2 {
+		margin-bottom: 24px;
+	}
+}
+
+.viagent-steps {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 0;
+	margin-bottom: 20px;
+	list-style: none;
+	counter-reset: step;
+
+	li {
+		display: flex;
+		align-items: center;
+		color: var(--va-ink-faint);
+		font-size: 13px;
+		counter-increment: step;
+
+		&::before {
+			content: counter(step) ".";
+			margin-inline-end: 4px;
+		}
+
+		&:not(:last-child)::after {
+			content: "";
+			width: 28px;
+			height: 0;
+			margin: 0 12px;
+			border-top: 2px dashed #c3c4c7;
+		}
+
+		&.is-done::after {
+			border-top: 2px solid var(--va-live);
+		}
+
+		&[aria-current] {
+			color: var(--va-ink);
+			font-weight: 500;
+		}
+	}
+
+	button {
+
+		@include plain-button;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+
+		&:hover {
+			color: var(--va-ink);
+		}
+
+		@include focus-ring(2px);
+	}
+}
+
+.viagent-client-search {
+	max-width: 340px;
+	margin-bottom: 8px;
+
+	.components-input-control__container {
+		background: #fff;
+	}
+}
+
+.viagent-client-group {
+	display: grid;
+	grid-template-columns: 148px minmax(0, 1fr);
+	gap: 8px 24px;
+	padding: 20px 0;
+
+	+ .viagent-client-group {
+		border-top: 1px solid #dcdee0;
+	}
+
+	h3 {
+		padding-top: 18px;
+	}
+
+	ul {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+	}
+
+	@media (max-width: 960px) {
+		grid-template-columns: minmax(0, 1fr);
+
+		h3 {
+			padding-top: 0;
+		}
+	}
+
+	@media (max-width: 700px) {
+
+		ul {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+}
+
+.viagent-client {
+
+	@include plain-button;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+	min-height: 64px;
+	padding: 12px 14px;
+	border: 1px solid var(--va-rule);
+	border-radius: 8px;
+	background: #fff;
+
+	&:hover:not(:disabled) {
+		border-color: var(--va-ink-faint);
+	}
+
+	&:active:not(:disabled) {
+		background: var(--va-wash);
+	}
+
+	@include focus-ring(1px);
+
+	&:disabled {
+		background: none;
+		cursor: not-allowed;
+	}
+
+	&__text {
+
+		@include name-and-note;
+		flex: 1;
+	}
+
+	&__hint {
+		color: var(--va-ink-faint);
+		font-size: 13px;
+		white-space: nowrap;
+
+		&.is-connected {
+			color: var(--va-live);
+		}
+
+		&.is-waiting {
+			color: var(--va-hold);
+		}
+	}
+
+	> svg {
+		flex-shrink: 0;
+		color: #8c8f94;
+		fill: currentcolor;
+
+		[dir="rtl"] & {
+			transform: scaleX(-1);
+		}
+	}
+}
+
+// Main content with a companion that stays in view.
+.viagent-split {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 320px;
+	align-items: start;
+	gap: 48px;
+
+	@media (max-width: 1100px) {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 24px;
+	}
+}
+
+.viagent-aside {
+	position: sticky;
+	top: 120px; // Below the admin bar and the top bar.
+	box-sizing: border-box;
+	padding: 20px;
+	border: 1px solid var(--va-rule);
+	border-radius: 10px;
+	background: #fff;
+
+	.viagent-abilities {
+		margin: 14px 0 16px;
+	}
+
+	@media (max-width: 1100px) {
+		position: static;
+	}
+}
+
+.viagent-access {
+	display: grid;
+	gap: 24px;
+}
+
+.viagent-choices {
+	display: grid;
+	gap: 8px;
+
+	label {
+		display: flex;
+		gap: 12px;
+		padding: 16px;
+		border: 1px solid var(--va-rule);
+		border-radius: 8px;
+		background: #fff;
+		cursor: pointer;
+
+		&:hover {
+			border-color: var(--va-ink-faint);
+		}
+
+		&:has(:checked) {
+			border-color: var(--va-action);
+			box-shadow: inset 0 0 0 1px var(--va-action);
+		}
+
+		&:has(:focus-visible) {
+			outline: 2px solid var(--va-action);
+			outline-offset: 2px;
+		}
+	}
+
+	input[type="radio"] {
+		flex-shrink: 0;
+		margin: 2px 0 0;
+		box-shadow: none;
+	}
+
+	label > span {
+
+		@include name-and-note;
+	}
+}
+
+.viagent-connect-steps {
+	counter-reset: section;
+
+	> .viagent-actions {
+		justify-content: flex-start;
+	}
+}
+
+// Steps hang on one line, in order.
+.viagent-section {
+	position: relative;
+	padding-bottom: 32px;
+	padding-inline-start: 44px;
+	counter-increment: section;
+
+	&::before {
+		content: counter(section);
+		position: absolute;
+		top: 0;
+		inset-inline-start: 0;
+		box-sizing: border-box;
+		width: 28px;
+		height: 28px;
+		border: 1.5px solid var(--va-ink);
+		border-radius: 50%;
+		font-size: 13px;
+		font-weight: 600;
+		line-height: 25px;
+		text-align: center;
+	}
+
+	&:has(+ .viagent-section)::after {
+		content: "";
+		position: absolute;
+		top: 34px;
+		bottom: 6px;
+		inset-inline-start: 13px;
+		border-inline-start: 1.5px solid #c3c4c7;
+	}
+
+	h3 {
+		margin: 0;
+		font-size: 16px;
+		padding-top: 3px;
+		line-height: 22px;
+	}
+
+	&__body {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 14px;
+		margin-top: 8px;
+
+		> p,
+		.components-notice {
+			margin: 0;
+		}
+	}
+
+	@media (max-width: 600px) {
+		padding-inline-start: 0;
+
+		h3 {
+			padding-inline-start: 40px;
+		}
+
+		&:has(+ .viagent-section)::after {
+			display: none;
+		}
+	}
+}
+
+.viagent-instructions {
+	padding-inline-start: 20px;
+	list-style: decimal;
+
+	li + li {
+		margin-top: 4px;
+	}
+}
+
+.viagent-deeplink {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+}
+
+.viagent-once {
+	color: var(--va-hold);
+	font-size: 13px;
+}
+
+.viagent-details {
+
+	summary {
+		width: fit-content;
+		color: var(--va-ink-soft);
+		cursor: pointer;
+
+		&:hover {
+			color: var(--va-ink);
+		}
+	}
+
+	> .viagent-field,
+	> p,
+	> .components-button {
+		margin-top: 14px;
+	}
+}
+
+.viagent-first-prompt {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: flex-end;
+	gap: 12px;
+	padding: 16px;
+	border: 1px solid var(--va-rule);
+	border-radius: 8px;
+	background: #fff;
+
+	p {
+		width: 100%;
+		margin: 0;
+		font-size: 15px;
+	}
+}
+
+.viagent-inline-code {
+	display: inline-block;
+	margin-top: 6px;
+}
+
+// The line again, for one app: dashed while waiting, solid once connected.
+.viagent-link {
+
+	&__line {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin-bottom: 16px;
+	}
+
+	&__wire {
+		position: relative;
+		flex: 1;
+		height: 2px;
+		background: repeating-linear-gradient(90deg, #a7aaad 0 4px, transparent 4px 9px);
+
+		&::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			background: var(--va-live);
+			transform: scaleX(0);
+			transform-origin: left;
+			transition: transform 0.6s var(--va-ease);
+		}
+	}
+
+	&.is-connected &__wire::after {
+		transform: scaleX(1);
+	}
+
+	&:not(.is-connected) &__wire {
+		animation: viagent-breathe 1s ease-in-out infinite alternate;
+	}
+
+	&.is-connected h3 {
+		color: var(--va-live);
+	}
+
+	&__prompts .components-button {
+		height: 28px;
+		padding: 0;
+	}
+
+	&__prompts {
+		margin: 8px 0 20px;
+
+		li {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 2px;
+			padding: 10px 0;
+
+			+ li {
+				border-top: 1px solid #eff0f1;
+			}
+		}
+	}
+
+	.viagent-actions {
+		justify-content: flex-start;
+	}
+}
+
+// --------------------------------------------------------------------- Tools
+
+.viagent-tools {
+	display: grid;
+	grid-template-columns: 208px minmax(0, 1fr);
+	align-items: start;
+	gap: 32px;
+
+	> nav {
+		position: sticky;
+		top: 120px; // Below the admin bar and the top bar.
+		display: grid;
+		gap: 2px;
+		margin-inline-start: -12px;
+
+		button {
+
+			@include plain-button;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			min-height: 38px;
+			padding: 0 12px;
+			border-radius: 6px;
+			color: var(--va-ink-soft);
+			white-space: nowrap;
+
+			&:hover {
+				color: var(--va-ink);
+			}
+
+			&[aria-current] {
+				background: #e0e2e4;
+				color: var(--va-ink);
+				font-weight: 500;
+			}
+
+			@include focus-ring(-2px);
+
+			span {
+				color: var(--va-ink-soft);
+				font-size: 12px;
+				font-weight: 400;
+				font-variant-numeric: tabular-nums;
+			}
+		}
+	}
+
+	&__main {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 16px;
+	}
+
+	&__filter {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+
+		.components-search-control {
+			flex: 1;
+			min-width: 220px;
+		}
+
+		.components-input-control__container {
+			background: #fff;
+		}
+	}
+
+	@media (max-width: 960px) {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 16px;
+
+		> nav {
+			position: static;
+			display: flex;
+			margin-inline: 0;
+			overflow-x: auto;
+		}
+	}
+}
+
+.viagent-tool {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+	padding: 14px 20px;
+	border-top: 1px solid #eff0f1;
+
+	> div:first-child {
+
+		@include name-and-note;
+	}
+
+	strong {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 8px;
+	}
+
+	&.is-off strong {
+		color: var(--va-ink-faint);
+	}
+
+	&__meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2px 12px;
+		font-size: 12px;
+
+		code {
+			padding: 0;
+			background: none;
+			color: inherit;
+			font-size: 12px;
+			overflow-wrap: anywhere;
+		}
+	}
+
+	.components-toggle-control {
+		flex-shrink: 0;
+	}
+}
+
+// ------------------------------------------------------------------ Settings
+
+.viagent-setting {
+	display: grid;
+	grid-template-columns: 260px minmax(0, 1fr);
+	align-items: start;
+	gap: 12px 40px;
+	padding-bottom: 32px;
+
+	&__about {
+		padding-top: 16px;
+
+		p {
+			margin-top: 4px;
+		}
+
+		.components-button {
+			margin-top: 12px;
+		}
+	}
+
+	&__body > .components-notice {
+		margin: 16px;
+	}
+
+	@media (max-width: 960px) {
+		grid-template-columns: minmax(0, 1fr);
+
+		&__about {
+			padding-top: 0;
+		}
+	}
+}
+
+.viagent-option {
+	padding: 18px 20px;
+
+	+ .viagent-option {
+		border-top: 1px solid #eff0f1;
+	}
+
+	&.is-danger {
+		background: var(--va-stop-wash);
+
+		.components-base-control__help {
+			color: var(--va-stop);
+		}
+
+		.components-form-toggle.is-checked .components-form-toggle__track {
+			border-color: var(--va-stop);
+			background: var(--va-stop);
+		}
+	}
+}
+
+.viagent-health li {
+	display: flex;
+	gap: 12px;
+	padding: 14px 20px;
+
+	+ li {
+		border-top: 1px solid #eff0f1;
+	}
+
+	> svg {
+		flex-shrink: 0;
+		color: var(--va-ink-faint);
+		fill: currentcolor;
+	}
+
+	&.is-good > svg {
+		color: var(--va-live);
+		fill: currentcolor;
+	}
+
+	&.is-warning > svg {
+		color: var(--va-hold);
+		fill: currentcolor;
+	}
+
+	&.is-critical > svg {
+		color: var(--va-stop);
+		fill: currentcolor;
+	}
+
+	p {
+		margin-top: 2px;
+		color: var(--va-ink-soft);
+		font-size: 13px;
+		overflow-wrap: anywhere;
+	}
+}
+
+.viagent-integrations li {
+	display: flex;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 12px 20px;
+
+	+ li {
+		border-top: 1px solid #eff0f1;
+	}
+
+	span + span {
+		flex-shrink: 0;
+		color: var(--va-ink-faint);
+	}
+
+	&.is-active span + span {
+		color: var(--va-live);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.viagent-cut *,
+	.viagent-wrap *,
+	.viagent-wrap *::before,
+	.viagent-wrap *::after {
+		animation: none !important;
+		transition-duration: 0.01ms !important;
+	}
 }

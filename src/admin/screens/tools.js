@@ -1,57 +1,107 @@
 /**
  * Tools & permissions: switch individual AI tools on or off.
  */
-import {
-	Card,
-	CardBody,
-	Notice,
-	SearchControl,
-	SelectControl,
-	Spinner,
-	ToggleControl,
-} from '@wordpress/components';
+import { Notice, SearchControl, ToggleControl } from '@wordpress/components';
 import { useEffect, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
 import { api } from '../api';
-import { Badge, ScreenHeader, levelTone } from '../components';
+import { Badge, ScreenHeader, Segmented, Skeleton } from '../components';
 
 const settings = window.viagentSettings;
+const TASKS = 'tasks';
 
-function ToolRow( { tool, onToggle } ) {
+const FILTERS = [
+	{ value: 'all', label: __( 'All', 'viagent' ) },
+	{ value: 'on', label: __( 'On', 'viagent' ) },
+	{ value: 'off', label: __( 'Off', 'viagent' ) },
+];
+
+function toolMeta( tool ) {
+	const level =
+		tool.level === 'read'
+			? __( 'For every connection', 'viagent' )
+			: sprintf(
+					/* translators: %s: access level */
+					__( 'Needs “%s” access', 'viagent' ),
+					settings.levels[ tool.level ]
+				);
+	return tool.source
+		? sprintf(
+				/* translators: 1: who can use it, 2: plugin namespace */
+				__( '%1$s, added by %2$s', 'viagent' ),
+				level,
+				tool.source
+			)
+		: level;
+}
+
+/**
+ * Tools and ready-made tasks in one shape, so they share a list.
+ *
+ * @param {Object[]} groups  Tool groups from the API.
+ * @param {Object[]} prompts Ready-made tasks from the API.
+ * @return {Object[]} Groups of { id, name, label, text, meta, enabled, … }.
+ */
+function toGroups( groups, prompts ) {
+	const list = groups.map( ( group ) => ( {
+		slug: group.slug,
+		label: group.label,
+		description: group.description,
+		items: group.tools.map( ( tool ) => ( {
+			id: tool.ability,
+			name: tool.tool,
+			label: tool.label,
+			text: tool.summary,
+			title: tool.description,
+			meta: toolMeta( tool ),
+			writes: ! tool.readonly,
+			deletes: tool.destructive,
+			enabled: tool.enabled,
+		} ) ),
+	} ) );
+	if ( prompts.length ) {
+		list.push( {
+			slug: TASKS,
+			label: __( 'Ready-made tasks', 'viagent' ),
+			description: __(
+				'Shortcuts your AI app can offer in its “+” or / menu. Each appears only when the connection has the tools it needs.',
+				'viagent'
+			),
+			items: prompts.map( ( prompt ) => ( {
+				id: prompt.name,
+				name: prompt.name,
+				label: prompt.title,
+				text: prompt.description,
+				meta: prompt.available
+					? ''
+					: __( 'Needs tools that are off or missing', 'viagent' ),
+				enabled: prompt.enabled,
+			} ) ),
+		} );
+	}
+	return list;
+}
+
+function ToolRow( { item, onToggle } ) {
 	return (
-		<div className="viagent-tool">
-			<div className="viagent-tool__text">
-				<strong>{ tool.label }</strong>
-				<span>{ tool.summary }</span>
-				<span className="viagent-tool__badges">
-					<Badge tone={ levelTone( tool.level ) }>
-						{ sprintf(
-							/* translators: %s: access level */
-							__( 'Access: %s', 'viagent' ),
-							settings.levels[ tool.level ]
-						) }
-					</Badge>
-					{ ! tool.readonly && (
-						<Badge tone="info">
-							{ __( 'Makes changes', 'viagent' ) }
-						</Badge>
-					) }
-					{ tool.destructive && (
-						<Badge tone="danger">
+		<li className={ `viagent-tool ${ item.enabled ? '' : 'is-off' }` }>
+			<div>
+				<strong>
+					{ item.label }
+					{ item.deletes && (
+						<Badge tone="stop">
 							{ __( 'Can delete', 'viagent' ) }
 						</Badge>
 					) }
-					{ tool.source && (
-						<Badge tone="warning">
-							{ sprintf(
-								/* translators: %s: plugin namespace */
-								__( 'From: %s', 'viagent' ),
-								tool.source
-							) }
-						</Badge>
+					{ item.writes && ! item.deletes && (
+						<Badge>{ __( 'Makes changes', 'viagent' ) }</Badge>
 					) }
-					<code title={ tool.description }>{ tool.tool }</code>
+				</strong>
+				<span>{ item.text }</span>
+				<span className="viagent-tool__meta">
+					<code title={ item.title }>{ item.name }</code>
+					{ item.meta }
 				</span>
 			</div>
 			<ToggleControl
@@ -61,115 +111,14 @@ function ToolRow( { tool, onToggle } ) {
 						{ sprintf(
 							/* translators: %s: tool name */
 							__( 'Enable %s', 'viagent' ),
-							tool.label
+							item.label
 						) }
 					</span>
 				}
-				checked={ tool.enabled }
-				onChange={ ( enabled ) => onToggle( tool, enabled ) }
+				checked={ item.enabled }
+				onChange={ onToggle }
 			/>
-		</div>
-	);
-}
-
-function PromptsCard() {
-	const [ prompts, setPrompts ] = useState( null );
-	const [ isOpen, setIsOpen ] = useState( false );
-
-	useEffect( () => {
-		api.listPrompts()
-			.then( setPrompts )
-			.catch( () => setPrompts( [] ) );
-	}, [] );
-
-	const toggle = async ( prompt, enabled ) => {
-		const update = ( value ) =>
-			setPrompts( ( current ) =>
-				current.map( ( item ) =>
-					item.name === prompt.name
-						? { ...item, enabled: value }
-						: item
-				)
-			);
-		update( enabled );
-		try {
-			await api.togglePrompt( prompt.name, enabled );
-		} catch {
-			update( ! enabled );
-		}
-	};
-
-	if ( ! prompts?.length ) {
-		return null;
-	}
-
-	return (
-		<Card className="viagent-group viagent-group--tasks">
-			<button
-				type="button"
-				className="viagent-group__header"
-				aria-expanded={ isOpen }
-				onClick={ () => setIsOpen( ! isOpen ) }
-			>
-				<span className="viagent-group__text">
-					<strong>{ __( 'Ready-made tasks', 'viagent' ) }</strong>
-					<span className="viagent-muted">
-						{ __(
-							'One-click tasks AI apps can offer, e.g. in Claude Desktop’s “+” menu or as / commands in Claude Code and VS Code. Each appears only when the connection has the tools it needs.',
-							'viagent'
-						) }
-					</span>
-				</span>
-				<Badge tone="success">
-					{ sprintf(
-						/* translators: 1: enabled tasks, 2: total tasks */
-						__( '%1$d of %2$d on', 'viagent' ),
-						prompts.filter( ( item ) => item.enabled ).length,
-						prompts.length
-					) }
-				</Badge>
-				<span className="viagent-group__chevron" aria-hidden="true" />
-			</button>
-			{ isOpen && (
-				<CardBody className="viagent-tool-list">
-					{ prompts.map( ( prompt ) => (
-						<div className="viagent-tool" key={ prompt.name }>
-							<div className="viagent-tool__text">
-								<strong>{ prompt.title }</strong>
-								<span>{ prompt.description }</span>
-								<span className="viagent-tool__badges">
-									{ ! prompt.available && (
-										<Badge>
-											{ __(
-												'Needs tools that are off or missing',
-												'viagent'
-											) }
-										</Badge>
-									) }
-									<code>{ prompt.name }</code>
-								</span>
-							</div>
-							<ToggleControl
-								__nextHasNoMarginBottom
-								label={
-									<span className="screen-reader-text">
-										{ sprintf(
-											/* translators: %s: task name */
-											__( 'Enable %s', 'viagent' ),
-											prompt.title
-										) }
-									</span>
-								}
-								checked={ prompt.enabled }
-								onChange={ ( enabled ) =>
-									toggle( prompt, enabled )
-								}
-							/>
-						</div>
-					) ) }
-				</CardBody>
-			) }
-		</Card>
+		</li>
 	);
 }
 
@@ -178,65 +127,65 @@ export default function Tools() {
 	const [ error, setError ] = useState( null );
 	const [ search, setSearch ] = useState( '' );
 	const [ show, setShow ] = useState( 'all' );
-	const [ open, setOpen ] = useState( {} );
+	const [ selected, setSelected ] = useState( null );
 
 	useEffect( () => {
-		api.listTools()
-			.then( setGroups )
+		Promise.all( [ api.listTools(), api.listPrompts().catch( () => [] ) ] )
+			.then( ( [ tools, prompts ] ) =>
+				setGroups( toGroups( tools, prompts ) )
+			)
 			.catch( ( e ) => setError( e.message ) );
 	}, [] );
 
-	const setEnabled = ( ability, enabled ) =>
+	const setEnabled = ( slug, id, enabled ) =>
 		setGroups( ( current ) =>
-			current.map( ( group ) => ( {
-				...group,
-				tools: group.tools.map( ( tool ) =>
-					tool.ability === ability ? { ...tool, enabled } : tool
-				),
-			} ) )
+			current.map( ( group ) =>
+				group.slug !== slug
+					? group
+					: {
+							...group,
+							items: group.items.map( ( item ) =>
+								item.id === id ? { ...item, enabled } : item
+							),
+						}
+			)
 		);
 
-	const toggle = async ( tool, enabled ) => {
-		setEnabled( tool.ability, enabled );
+	const toggle = async ( slug, id, enabled ) => {
+		setEnabled( slug, id, enabled );
 		try {
-			await api.toggleTool( tool.ability, enabled );
+			await ( slug === TASKS
+				? api.togglePrompt( id, enabled )
+				: api.toggleTool( id, enabled ) );
 		} catch ( e ) {
-			setEnabled( tool.ability, ! enabled );
+			setEnabled( slug, id, ! enabled );
 			setError( e.message );
 		}
 	};
 
 	const needle = search.trim().toLowerCase();
+	const filtering = needle !== '' || show !== 'all';
+	const matches = ( item ) =>
+		( show === 'all' || item.enabled === ( show === 'on' ) ) &&
+		`${ item.label } ${ item.text } ${ item.name }`
+			.toLowerCase()
+			.includes( needle );
+
+	const current = selected || groups?.[ 0 ]?.slug;
 	const visible = ( groups || [] )
+		.filter( ( group ) => filtering || group.slug === current )
 		.map( ( group ) => ( {
 			...group,
-			tools: group.tools.filter( ( tool ) => {
-				if ( show === 'on' && ! tool.enabled ) {
-					return false;
-				}
-				if ( show === 'off' && tool.enabled ) {
-					return false;
-				}
-				return (
-					! needle ||
-					`${ tool.label } ${ tool.summary } ${ tool.tool }`
-						.toLowerCase()
-						.includes( needle )
-				);
-			} ),
+			items: group.items.filter( matches ),
 		} ) )
-		.filter( ( group ) => group.tools.length > 0 );
-
-	const all = ( groups || [] ).flatMap( ( group ) => group.tools );
-	const onCount = all.filter( ( tool ) => tool.enabled ).length;
-	const filtering = needle !== '' || show !== 'all';
+		.filter( ( group ) => group.items.length > 0 );
 
 	return (
 		<>
 			<ScreenHeader
 				title={ __( 'Tools & permissions', 'viagent' ) }
 				description={ __(
-					'Tools are the actions AI apps can take. Each connection only sees the tools its access level allows — switch a tool off here to hide it from every app.',
+					'Tools are the actions AI apps can take. Each connection only gets the tools its access level allows. Switch one off to hide it from every app.',
 					'viagent'
 				) }
 			/>
@@ -247,114 +196,109 @@ export default function Tools() {
 				</Notice>
 			) }
 
-			{ groups === null && <Spinner /> }
-
-			{ groups && (
-				<div className="viagent-toolbar">
-					<SearchControl
-						__nextHasNoMarginBottom
-						label={ __( 'Search tools', 'viagent' ) }
-						placeholder={ __(
-							'Search tools, e.g. “media” or “publish”',
-							'viagent'
-						) }
-						value={ search }
-						onChange={ setSearch }
-					/>
-					<SelectControl
-						__next40pxDefaultSize
-						__nextHasNoMarginBottom
-						label={ __( 'Show', 'viagent' ) }
-						hideLabelFromVision
-						value={ show }
-						options={ [
-							{
-								label: __( 'All tools', 'viagent' ),
-								value: 'all',
-							},
-							{
-								label: __( 'Switched on', 'viagent' ),
-								value: 'on',
-							},
-							{
-								label: __( 'Switched off', 'viagent' ),
-								value: 'off',
-							},
-						] }
-						onChange={ setShow }
-					/>
-					<span className="viagent-toolbar__summary">
-						{ sprintf(
-							/* translators: 1: enabled tools, 2: total tools */
-							__( '%1$d of %2$d tools on', 'viagent' ),
-							onCount,
-							all.length
-						) }
-					</span>
-				</div>
+			{ ! groups && ! error && (
+				<section className="viagent-panel">
+					<Skeleton rows={ 6 } />
+				</section>
 			) }
 
-			<div className="viagent-tool-groups">
-				{ ! filtering && <PromptsCard /> }
-				{ groups && visible.length === 0 && (
-					<Card className="viagent-empty">
-						<p>
-							{ __( 'No tools match your search.', 'viagent' ) }
-						</p>
-					</Card>
-				) }
-				{ visible.map( ( group ) => {
-					const on = group.tools.filter(
-						( tool ) => tool.enabled
-					).length;
-					const isOpen = filtering || !! open[ group.slug ];
-					return (
-						<Card key={ group.slug } className="viagent-group">
+			{ groups && (
+				<div className="viagent-tools">
+					<nav aria-label={ __( 'Tool groups', 'viagent' ) }>
+						{ groups.map( ( group ) => (
 							<button
+								key={ group.slug }
 								type="button"
-								className="viagent-group__header"
-								aria-expanded={ isOpen }
-								onClick={ () =>
-									setOpen( {
-										...open,
-										[ group.slug ]: ! open[ group.slug ],
-									} )
+								aria-current={
+									! filtering && group.slug === current
+										? 'true'
+										: undefined
 								}
+								onClick={ () => {
+									setSelected( group.slug );
+									setSearch( '' );
+									setShow( 'all' );
+								} }
 							>
-								<span className="viagent-group__text">
-									<strong>{ group.label }</strong>
-									<span className="viagent-muted">
-										{ group.description }
-									</span>
-								</span>
-								<Badge tone={ on ? 'success' : 'neutral' }>
+								{ group.label }
+								<span>
 									{ sprintf(
 										/* translators: 1: enabled tools, 2: total tools */
-										__( '%1$d of %2$d on', 'viagent' ),
-										on,
-										group.tools.length
+										__( '%1$d of %2$d', 'viagent' ),
+										group.items.filter(
+											( item ) => item.enabled
+										).length,
+										group.items.length
 									) }
-								</Badge>
-								<span
-									className="viagent-group__chevron"
-									aria-hidden="true"
-								/>
+								</span>
 							</button>
-							{ isOpen && (
-								<CardBody className="viagent-tool-list">
-									{ group.tools.map( ( tool ) => (
+						) ) }
+					</nav>
+
+					<div className="viagent-tools__main">
+						<div className="viagent-tools__filter">
+							<SearchControl
+								__nextHasNoMarginBottom
+								label={ __( 'Search tools', 'viagent' ) }
+								placeholder={ __(
+									'Search all tools, e.g. “media” or “comment”',
+									'viagent'
+								) }
+								value={ search }
+								onChange={ setSearch }
+							/>
+							<Segmented
+								label={ __( 'Show', 'viagent' ) }
+								value={ show }
+								options={ FILTERS }
+								onChange={ setShow }
+							/>
+						</div>
+
+						{ visible.length === 0 && (
+							<section className="viagent-panel viagent-empty">
+								<p>
+									{ __(
+										'No tools match. Try another word or show all tools.',
+										'viagent'
+									) }
+								</p>
+							</section>
+						) }
+
+						{ visible.map( ( group ) => (
+							<section
+								key={ group.slug }
+								className="viagent-panel"
+							>
+								<div className="viagent-panel__header">
+									<div>
+										<h3>{ group.label }</h3>
+										<p className="viagent-muted">
+											{ group.description }
+										</p>
+									</div>
+								</div>
+								<ul>
+									{ group.items.map( ( item ) => (
 										<ToolRow
-											key={ tool.ability }
-											tool={ tool }
-											onToggle={ toggle }
+											key={ item.id }
+											item={ item }
+											onToggle={ ( enabled ) =>
+												toggle(
+													group.slug,
+													item.id,
+													enabled
+												)
+											}
 										/>
 									) ) }
-								</CardBody>
-							) }
-						</Card>
-					);
-				} ) }
-			</div>
+								</ul>
+							</section>
+						) ) }
+					</div>
+				</div>
+			) }
 		</>
 	);
 }

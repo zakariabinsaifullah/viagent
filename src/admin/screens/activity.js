@@ -1,92 +1,159 @@
 /**
- * Activity: everything AI apps did, with one-click undo.
+ * Activity: everything AI apps did, grouped by day, with undo.
  */
-import {
-	Button,
-	Card,
-	Modal,
-	Notice,
-	SelectControl,
-	Spinner,
-} from '@wordpress/components';
-import { dateI18n, getSettings, humanTimeDiff } from '@wordpress/date';
-import { Fragment, useEffect, useState } from '@wordpress/element';
+import { Button, Notice } from '@wordpress/components';
+import { dateI18n, getSettings } from '@wordpress/date';
+import { useCallback, useEffect, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { undo } from '@wordpress/icons';
+import { chevronDown } from '@wordpress/icons';
 
 import { api } from '../api';
-import { Badge, ScreenHeader, humanizeTool } from '../components';
+import { ChangeRow, UndoModal, humanizeTool } from '../changes';
+import { ScreenHeader, Segmented, Skeleton } from '../components';
+
+const DAY = 24 * 60 * 60 * 1000;
+
+const FILTERS = [
+	{ value: 'changes', label: __( 'Changes', 'viagent' ) },
+	{ value: '', label: __( 'Everything', 'viagent' ) },
+	{ value: 'error', label: __( 'Errors', 'viagent' ) },
+];
+
+/**
+ * Splits activity (newest first) into days in the site's time zone.
+ *
+ * @param {Object[]} items Activity items.
+ * @return {Object[]} List of { id, label, items }.
+ */
+function byDay( items ) {
+	const day = ( date ) => dateI18n( 'Y-m-d', date );
+	const labels = {
+		[ day( new Date( Date.now() - DAY ) ) ]: __( 'Yesterday', 'viagent' ),
+		[ day( new Date() ) ]: __( 'Today', 'viagent' ),
+	};
+	const days = [];
+	items.forEach( ( item ) => {
+		const id = day( item.created_at );
+		if ( days[ days.length - 1 ]?.id !== id ) {
+			days.push( {
+				id,
+				label:
+					labels[ id ] ||
+					dateI18n( getSettings().formats.date, item.created_at ),
+				items: [],
+			} );
+		}
+		days[ days.length - 1 ].items.push( item );
+	} );
+	return days;
+}
+
+function Details( { item } ) {
+	const entries = Object.entries( item.arguments || {} );
+	return (
+		<div className="viagent-details-box">
+			{ item.message && (
+				<p className="viagent-error-text">{ item.message }</p>
+			) }
+			{ entries.length > 0 && (
+				<dl>
+					{ entries.map( ( [ key, value ] ) => (
+						<div key={ key }>
+							<dt>{ humanizeTool( key ) }</dt>
+							<dd>
+								{ typeof value === 'object'
+									? JSON.stringify( value, null, 2 )
+									: String( value ) }
+							</dd>
+						</div>
+					) ) }
+				</dl>
+			) }
+			<p className="viagent-muted">
+				{ item.agent
+					? sprintf(
+							/* translators: 1: tool name, 2: program name, 3: duration in ms */
+							__(
+								'Tool %1$s, called by %2$s, took %3$d ms',
+								'viagent'
+							),
+							item.tool,
+							item.agent,
+							item.duration_ms
+						)
+					: sprintf(
+							/* translators: 1: tool name, 2: duration in ms */
+							__( 'Tool %1$s, took %2$d ms', 'viagent' ),
+							item.tool,
+							item.duration_ms
+						) }
+			</p>
+		</div>
+	);
+}
+
+function emptyText( status ) {
+	if ( status === 'error' ) {
+		return __( 'No errors. Everything AI apps tried worked.', 'viagent' );
+	}
+	return status === 'changes'
+		? __(
+				'When an AI app changes something on your site, it shows up here.',
+				'viagent'
+			)
+		: __(
+				'When an AI app reads or changes something on your site, it shows up here.',
+				'viagent'
+			);
+}
 
 export default function Activity() {
 	const [ page, setPage ] = useState( 1 );
 	const [ status, setStatus ] = useState( 'changes' );
 	const [ data, setData ] = useState( null );
+	const [ loading, setLoading ] = useState( true );
 	const [ open, setOpen ] = useState( null );
-	const [ reverting, setReverting ] = useState( null );
-	const [ busy, setBusy ] = useState( false );
-	const [ notice, setNotice ] = useState( null );
+	const [ undoing, setUndoing ] = useState( null );
+	const [ error, setError ] = useState( null );
 
-	const load = () =>
-		api
-			.listActivity( page, status )
-			.then( setData )
-			.catch( ( e ) =>
-				setNotice( { status: 'error', text: e.message } )
-			);
-
-	useEffect( () => {
-		setData( null );
-		load();
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- reload when the page or filter changes.
+	// Returns a cancel function, so a slow earlier request can't replace a newer one.
+	const load = useCallback( () => {
+		let current = true;
+		setLoading( true );
+		api.listActivity( page, status )
+			.then( ( result ) => {
+				if ( current ) {
+					setData( { ...result, status } );
+					setError( null );
+				}
+			} )
+			.catch( ( e ) => current && setError( e.message ) )
+			.finally( () => current && setLoading( false ) );
+		return () => {
+			current = false;
+		};
 	}, [ page, status ] );
 
-	const revert = async () => {
-		setBusy( true );
-		try {
-			await api.revert( reverting.id );
-			setNotice( {
-				status: 'success',
-				text: __( 'The change was undone.', 'viagent' ),
-			} );
-			await load();
-		} catch ( e ) {
-			setNotice( { status: 'error', text: e.message } );
-		}
-		setReverting( null );
-		setBusy( false );
-	};
+	useEffect( () => load(), [ load ] );
 
-	const format = getSettings().formats.datetime;
+	const goTo = ( next ) => {
+		setPage( next );
+		window.scrollTo( 0, 0 );
+	};
 
 	return (
 		<>
 			<ScreenHeader
 				title={ __( 'Activity', 'viagent' ) }
 				description={ __(
-					'Everything AI apps did on your site. Undo content changes with one click. Entries are kept for 90 days.',
+					'Everything AI apps did on your site in the last 90 days. You can undo most content changes.',
 					'viagent'
 				) }
 				actions={
-					<SelectControl
-						__next40pxDefaultSize
-						__nextHasNoMarginBottom
+					<Segmented
 						label={ __( 'Show', 'viagent' ) }
-						hideLabelFromVision
 						value={ status }
-						options={ [
-							{
-								label: __( 'Changes only', 'viagent' ),
-								value: 'changes',
-							},
-							{
-								label: __( 'All activity', 'viagent' ),
-								value: '',
-							},
-							{
-								label: __( 'Errors only', 'viagent' ),
-								value: 'error',
-							},
-						] }
+						options={ FILTERS }
 						onChange={ ( value ) => {
 							setPage( 1 );
 							setStatus( value );
@@ -95,216 +162,71 @@ export default function Activity() {
 				}
 			/>
 
-			{ notice && (
-				<Notice
-					status={ notice.status }
-					onRemove={ () => setNotice( null ) }
-				>
-					{ notice.text }
+			{ error && (
+				<Notice status="error" onRemove={ () => setError( null ) }>
+					{ error }
 				</Notice>
 			) }
 
-			{ data === null && <Spinner /> }
-
-			{ data && data.items.length === 0 && (
-				<Card className="viagent-empty">
-					<h3>{ __( 'Nothing here yet', 'viagent' ) }</h3>
-					<p>
-						{ __(
-							'When an AI app reads or changes something on your site, it shows up here.',
-							'viagent'
-						) }
-					</p>
-				</Card>
+			{ ! data && loading && (
+				<section className="viagent-panel">
+					<Skeleton rows={ 6 } />
+				</section>
 			) }
 
-			{ data && data.items.length > 0 && (
-				<Card className="viagent-table-card">
-					<table className="viagent-table">
-						<thead>
-							<tr>
-								<th>{ __( 'When', 'viagent' ) }</th>
-								<th>{ __( 'App', 'viagent' ) }</th>
-								<th>{ __( 'Action', 'viagent' ) }</th>
-								<th>{ __( 'Item', 'viagent' ) }</th>
-								<th>{ __( 'Result', 'viagent' ) }</th>
-								<th>
-									<span className="screen-reader-text">
-										{ __( 'Actions', 'viagent' ) }
-									</span>
-								</th>
-							</tr>
-						</thead>
-						<tbody>
-							{ data.items.map( ( item ) => (
-								<Fragment key={ item.id }>
-									<tr>
-										<td
-											data-label={ __(
-												'When',
-												'viagent'
-											) }
-											title={ dateI18n(
-												format,
-												item.created_at
-											) }
-										>
-											{ humanTimeDiff( item.created_at ) }
-										</td>
-										<td
-											data-label={ __(
-												'App',
-												'viagent'
-											) }
-										>
-											{ item.connection }
-											{ item.agent && (
-												<span className="viagent-via">
-													{ sprintf(
-														/* translators: %s: program name, e.g. curl */
-														__(
-															'via %s',
-															'viagent'
-														),
-														item.agent
-													) }
-												</span>
-											) }
-										</td>
-										<td
-											data-label={ __(
-												'Action',
-												'viagent'
-											) }
-										>
-											<button
-												type="button"
-												className="viagent-link-button"
-												aria-expanded={
+			<div
+				className={ `viagent-days ${ loading ? 'is-loading' : '' }` }
+				aria-busy={ loading }
+			>
+				{ data?.items.length === 0 && (
+					<section className="viagent-panel viagent-empty">
+						<p>{ emptyText( data.status ) }</p>
+					</section>
+				) }
+
+				{ byDay( data?.items || [] ).map( ( day ) => (
+					<section key={ day.id } className="viagent-day">
+						<h3>{ day.label }</h3>
+						<div className="viagent-panel">
+							{ day.items.map( ( item ) => (
+								<div key={ item.id }>
+									<ChangeRow
+										item={ item }
+										clock
+										onUndo={ setUndoing }
+									>
+										<Button
+											className="viagent-chevron"
+											size="compact"
+											icon={ chevronDown }
+											label={ __( 'Details', 'viagent' ) }
+											aria-expanded={ open === item.id }
+											onClick={ () =>
+												setOpen(
 													open === item.id
-												}
-												onClick={ () =>
-													setOpen(
-														open === item.id
-															? null
-															: item.id
-													)
-												}
-											>
-												{ humanizeTool( item.tool ) }
-												<span
-													className="viagent-link-button__chevron"
-													aria-hidden="true"
-												>
-													{ open === item.id
-														? '▾'
-														: '▸' }
-												</span>
-											</button>
-										</td>
-										<td
-											data-label={ __(
-												'Item',
-												'viagent'
-											) }
-										>
-											{ item.site && (
-												<Badge tone="info">
-													{ item.site }
-												</Badge>
-											) }{ ' ' }
-											{ item.object ? (
-												<a href={ item.object.url }>
-													{ item.object.title }
-												</a>
-											) : (
-												'—'
-											) }
-										</td>
-										<td
-											data-label={ __(
-												'Result',
-												'viagent'
-											) }
-										>
-											{ item.status === 'ok' ? (
-												<Badge tone="success">
-													{ __( 'Done', 'viagent' ) }
-												</Badge>
-											) : (
-												<Badge tone="danger">
-													{ __(
-														'Failed',
-														'viagent'
-													) }
-												</Badge>
-											) }
-											{ item.reverted_at && (
-												<Badge>
-													{ __(
-														'Undone',
-														'viagent'
-													) }
-												</Badge>
-											) }
-										</td>
-										<td className="viagent-table__actions">
-											{ item.can_revert && (
-												<Button
-													variant="secondary"
-													size="compact"
-													icon={ undo }
-													onClick={ () =>
-														setReverting( item )
-													}
-												>
-													{ __( 'Undo', 'viagent' ) }
-												</Button>
-											) }
-										</td>
-									</tr>
+														? null
+														: item.id
+												)
+											}
+										/>
+									</ChangeRow>
 									{ open === item.id && (
-										<tr className="viagent-table__details">
-											<td colSpan="6">
-												{ item.message && (
-													<p className="viagent-error-text">
-														{ item.message }
-													</p>
-												) }
-												<pre>
-													{ JSON.stringify(
-														item.arguments,
-														null,
-														2
-													) }
-												</pre>
-												<span className="viagent-muted">
-													{ sprintf(
-														/* translators: 1: tool name, 2: duration in ms */
-														__(
-															'Tool %1$s · %2$d ms',
-															'viagent'
-														),
-														item.tool,
-														item.duration_ms
-													) }
-												</span>
-											</td>
-										</tr>
+										<Details item={ item } />
 									) }
-								</Fragment>
+								</div>
 							) ) }
-						</tbody>
-					</table>
-				</Card>
-			) }
+						</div>
+					</section>
+				) ) }
+			</div>
 
-			{ data && data.total_pages > 1 && (
+			{ data?.total_pages > 1 && (
 				<div className="viagent-pagination">
 					<Button
 						variant="secondary"
-						disabled={ page <= 1 }
-						onClick={ () => setPage( page - 1 ) }
+						disabled={ page <= 1 || loading }
+						accessibleWhenDisabled
+						onClick={ () => goTo( page - 1 ) }
 					>
 						{ __( 'Newer', 'viagent' ) }
 					</Button>
@@ -318,45 +240,21 @@ export default function Activity() {
 					</span>
 					<Button
 						variant="secondary"
-						disabled={ page >= data.total_pages }
-						onClick={ () => setPage( page + 1 ) }
+						disabled={ page >= data.total_pages || loading }
+						accessibleWhenDisabled
+						onClick={ () => goTo( page + 1 ) }
 					>
 						{ __( 'Older', 'viagent' ) }
 					</Button>
 				</div>
 			) }
 
-			{ reverting && (
-				<Modal
-					title={ __( 'Undo this change?', 'viagent' ) }
-					onRequestClose={ () => setReverting( null ) }
-					size="small"
-				>
-					<p>
-						<strong>
-							{ humanizeTool( reverting.tool ) }
-							{ reverting.object &&
-								` · ${ reverting.object.title }` }
-						</strong>
-					</p>
-					<p>{ reverting.undo_label }</p>
-					<div className="viagent-actions">
-						<Button
-							variant="tertiary"
-							onClick={ () => setReverting( null ) }
-						>
-							{ __( 'Cancel', 'viagent' ) }
-						</Button>
-						<Button
-							variant="primary"
-							isBusy={ busy }
-							disabled={ busy }
-							onClick={ revert }
-						>
-							{ __( 'Undo change', 'viagent' ) }
-						</Button>
-					</div>
-				</Modal>
+			{ undoing && (
+				<UndoModal
+					item={ undoing }
+					onClose={ () => setUndoing( null ) }
+					onDone={ load }
+				/>
 			) }
 		</>
 	);

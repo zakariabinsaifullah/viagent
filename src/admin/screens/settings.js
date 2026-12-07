@@ -1,23 +1,22 @@
 /**
  * Settings: safety switches, connection details and health checks.
  */
-import {
-	Button,
-	Card,
-	CardBody,
-	CardHeader,
-	Notice,
-	Spinner,
-	ToggleControl,
-} from '@wordpress/components';
+import { Button, Icon, Notice, ToggleControl } from '@wordpress/components';
 import { useEffect, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { update } from '@wordpress/icons';
+import { caution, check as checkIcon, info, update } from '@wordpress/icons';
 
 import { api } from '../api';
-import { Badge, CopyField, ScreenHeader } from '../components';
+import { CopyField, ScreenHeader, Skeleton } from '../components';
 
 const settings = window.viagentSettings;
+
+const STATUS_ICONS = {
+	good: checkIcon,
+	info,
+	warning: caution,
+	critical: caution,
+};
 
 const STATUS_LABELS = {
 	good: __( 'OK', 'viagent' ),
@@ -122,21 +121,46 @@ async function browserChecks() {
 	return results;
 }
 
+/**
+ * A settings section: what it is on the left, its controls on the right.
+ *
+ * @param {Object}  props
+ * @param {string}  props.title       Title.
+ * @param {string}  props.description Description.
+ * @param {Element} props.action      Optional button below the description.
+ * @param {Element} props.children    Controls.
+ */
+function Group( { title, description, action, children } ) {
+	return (
+		<section className="viagent-setting">
+			<div className="viagent-setting__about">
+				<h3>{ title }</h3>
+				<p className="viagent-muted">{ description }</p>
+				{ action }
+			</div>
+			<div className="viagent-panel viagent-setting__body">
+				{ children }
+			</div>
+		</section>
+	);
+}
+
 function HealthChecks() {
-	const [ health, setHealth ] = useState( null );
+	const [ checks, setChecks ] = useState( null );
 	const [ error, setError ] = useState( null );
 
 	const run = () => {
-		setHealth( null );
+		setChecks( null );
+		setError( null );
 		Promise.all( [ api.getHealth(), browserChecks() ] )
 			.then( ( [ server, browser ] ) => {
 				const [ first, ...rest ] = server.checks;
 				// Keep the pause warning first, then permalinks, then reachability.
-				const checks =
+				setChecks(
 					first?.id === 'paused'
 						? [ first, ...browser, ...rest ]
-						: [ ...browser, ...server.checks ];
-				setHealth( { ...server, checks } );
+						: [ ...browser, ...server.checks ]
+				);
 			} )
 			.catch( ( e ) => setError( e.message ) );
 	};
@@ -144,61 +168,69 @@ function HealthChecks() {
 	useEffect( run, [] );
 
 	return (
-		<Card>
-			<CardHeader>
-				<h3>{ __( 'Connection check', 'viagent' ) }</h3>
+		<Group
+			title={ __( 'Connection check', 'viagent' ) }
+			description={ __(
+				'Looks for hosting problems that stop AI apps from connecting.',
+				'viagent'
+			) }
+			action={
 				<Button
 					variant="secondary"
 					size="compact"
 					icon={ update }
 					onClick={ run }
-					disabled={ ! health }
+					disabled={ ! checks && ! error }
+					accessibleWhenDisabled
 				>
 					{ __( 'Run again', 'viagent' ) }
 				</Button>
-			</CardHeader>
-			<CardBody>
-				{ error && (
-					<Notice status="error" isDismissible={ false }>
-						{ error }
-					</Notice>
-				) }
-				{ ! health && ! error && <Spinner /> }
-				{ health && (
-					<ul className="viagent-health">
-						{ health.checks.map( ( check ) => (
-							<li
-								key={ check.id }
-								className={ `is-${ check.status }` }
-							>
-								<span className="viagent-health__status">
-									{ STATUS_LABELS[ check.status ] }
-								</span>
-								<div>
-									<strong>{ check.label }</strong>
-									<p>{ check.message }</p>
-									{ check.fix && (
-										<p className="viagent-health__fix">
-											<strong>
-												{ __(
-													'How to fix:',
-													'viagent'
-												) }
-											</strong>{ ' ' }
-											{ check.fix }
-										</p>
-									) }
-								</div>
-							</li>
-						) ) }
-					</ul>
-				) }
-			</CardBody>
-		</Card>
+			}
+		>
+			{ error && (
+				<Notice status="error" isDismissible={ false }>
+					{ error }
+				</Notice>
+			) }
+			{ ! checks && ! error && <Skeleton rows={ 5 } /> }
+			{ checks && (
+				<ul className="viagent-health">
+					{ checks.map( ( check ) => (
+						<li
+							key={ check.id }
+							className={ `is-${ check.status }` }
+						>
+							<Icon
+								icon={ STATUS_ICONS[ check.status ] }
+								size={ 24 }
+							/>
+							<div>
+								<strong>
+									<span className="screen-reader-text">
+										{ STATUS_LABELS[ check.status ] }
+										:{ ' ' }
+									</span>
+									{ check.label }
+								</strong>
+								<p>{ check.message }</p>
+								{ check.fix && (
+									<p>
+										<strong>
+											{ __( 'How to fix:', 'viagent' ) }
+										</strong>{ ' ' }
+										{ check.fix }
+									</p>
+								) }
+							</div>
+						</li>
+					) ) }
+				</ul>
+			) }
+		</Group>
 	);
 }
 
-export default function Settings( { state, onStateChange } ) {
+export default function Settings( { state, onStateChange, onTogglePaused } ) {
 	const [ error, setError ] = useState( null );
 
 	const save = async ( data ) => {
@@ -214,7 +246,7 @@ export default function Settings( { state, onStateChange } ) {
 			<ScreenHeader
 				title={ __( 'Settings', 'viagent' ) }
 				description={ __(
-					'Safety switches that apply to every connected AI app.',
+					'These apply to every connected AI app.',
 					'viagent'
 				) }
 			/>
@@ -225,147 +257,144 @@ export default function Settings( { state, onStateChange } ) {
 				</Notice>
 			) }
 
-			<div className="viagent-settings">
-				<Card>
-					<CardHeader>
-						<h3>{ __( 'Safety', 'viagent' ) }</h3>
-					</CardHeader>
-					<CardBody className="viagent-settings__toggles">
-						<ToggleControl
-							__nextHasNoMarginBottom
-							label={ __( 'Pause all AI access', 'viagent' ) }
-							help={ __(
-								'Instantly blocks every connected app. Turn it off to resume — connections are kept.',
-								'viagent'
-							) }
-							checked={ Boolean( state?.paused ) }
-							onChange={ ( paused ) => save( { paused } ) }
-						/>
-						<div
-							className={ `viagent-danger-toggle ${
-								state?.allow_permanent_delete ? 'is-on' : ''
-							}` }
-						>
-							<ToggleControl
-								__nextHasNoMarginBottom
-								label={ __(
-									'Allow permanent deletion',
-									'viagent'
-								) }
-								help={ __(
-									'Off (recommended): deleted posts go to the trash and media cannot be deleted. On: AI apps with delete access can skip the trash and delete media — this cannot be undone.',
-									'viagent'
-								) }
-								checked={ Boolean(
-									state?.allow_permanent_delete
-								) }
-								onChange={ ( value ) =>
-									save( { allow_permanent_delete: value } )
-								}
-							/>
-							{ state?.allow_permanent_delete && (
-								<p className="viagent-danger-toggle__warning">
-									{ __(
-										'Permanent deletion is on. AI apps with delete access can remove things that cannot be undone.',
+			<Group
+				title={ __( 'Safety', 'viagent' ) }
+				description={ __(
+					'Stop all AI access, or decide whether deleted content can be recovered.',
+					'viagent'
+				) }
+			>
+				<div className="viagent-option">
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __( 'Pause all AI access', 'viagent' ) }
+						help={ __(
+							'Instantly blocks every connected app. Connections are kept, so you can resume any time.',
+							'viagent'
+						) }
+						checked={ Boolean( state?.paused ) }
+						disabled={ ! state }
+						onChange={ onTogglePaused }
+					/>
+				</div>
+				<div
+					className={ `viagent-option ${
+						state?.allow_permanent_delete ? 'is-danger' : ''
+					}` }
+				>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __( 'Allow permanent deletion', 'viagent' ) }
+						help={
+							state?.allow_permanent_delete
+								? __(
+										'On: AI apps with delete access can skip the trash and delete media. This can’t be undone.',
 										'viagent'
-									) }
-								</p>
-							) }
-						</div>
-					</CardBody>
-				</Card>
+									)
+								: __(
+										'Off (recommended): deleted posts go to the trash, and media can’t be deleted.',
+										'viagent'
+									)
+						}
+						checked={ Boolean( state?.allow_permanent_delete ) }
+						disabled={ ! state }
+						onChange={ ( value ) =>
+							save( { allow_permanent_delete: value } )
+						}
+					/>
+				</div>
+			</Group>
 
-				<Card>
-					<CardHeader>
-						<h3>{ __( 'Advanced', 'viagent' ) }</h3>
-					</CardHeader>
-					<CardBody className="viagent-settings__toggles">
-						<ToggleControl
-							__nextHasNoMarginBottom
-							label={ __(
-								'Compact tool list for all apps',
-								'viagent'
-							) }
-							help={ __(
-								'Shows AI apps 3 tools that look up the others, instead of the full list. Useful for apps or small models that struggle with many tools. Apps with a known tool limit, like Cursor, use this automatically when needed.',
-								'viagent'
-							) }
-							checked={ Boolean( state?.compact_mode ) }
-							onChange={ ( value ) =>
-								save( { compact_mode: value } )
-							}
-						/>
-						<ToggleControl
-							__nextHasNoMarginBottom
-							label={ __(
-								'Delete all Viagent data when the plugin is deleted',
-								'viagent'
-							) }
-							help={ __(
-								'Removes connections, activity history and settings when you delete the plugin from the Plugins screen. Deactivating the plugin never deletes anything.',
-								'viagent'
-							) }
-							checked={ Boolean( state?.delete_data ) }
-							onChange={ ( value ) =>
-								save( { delete_data: value } )
-							}
-						/>
-					</CardBody>
-				</Card>
+			<HealthChecks />
 
-				<Card>
-					<CardHeader>
-						<h3>{ __( 'Connection details', 'viagent' ) }</h3>
-					</CardHeader>
-					<CardBody>
-						<CopyField
-							label={ __(
-								'MCP server URL (Streamable HTTP)',
-								'viagent'
-							) }
-							value={ settings.endpoint }
-						/>
-						<p className="viagent-muted">
-							{ __(
-								'Apps authenticate with a connection key (Authorization: Bearer …), or with a WordPress Application Password.',
-								'viagent'
-							) }
-						</p>
-					</CardBody>
-				</Card>
+			<Group
+				title={ __( 'Connection details', 'viagent' ) }
+				description={ __(
+					'For setting up an app by hand.',
+					'viagent'
+				) }
+			>
+				<div className="viagent-option">
+					<CopyField
+						label={ __(
+							'MCP server URL (Streamable HTTP)',
+							'viagent'
+						) }
+						value={ settings.endpoint }
+						help={ __(
+							'Apps authenticate with a connection key (Authorization: Bearer …), or with a WordPress Application Password.',
+							'viagent'
+						) }
+					/>
+				</div>
+			</Group>
 
-				<Card>
-					<CardHeader>
-						<h3>{ __( 'Integrations', 'viagent' ) }</h3>
-					</CardHeader>
-					<CardBody>
-						<p className="viagent-muted">
-							{ __(
-								'Extra tools appear automatically when these plugins are active. Manage them under Tools.',
-								'viagent'
-							) }
-						</p>
-						<ul className="viagent-integrations">
-							{ ( state?.integrations || [] ).map( ( item ) => (
-								<li key={ item.slug }>
-									<span>{ item.name }</span>
-									{ item.active ? (
-										<Badge tone="success">
-											{ __( 'Active', 'viagent' ) }
-										</Badge>
-									) : (
-										<Badge>
-											{ __( 'Not active', 'viagent' ) }
-										</Badge>
-									) }
-								</li>
-							) ) }
-						</ul>
-					</CardBody>
-				</Card>
+			<Group
+				title={ __( 'Integrations', 'viagent' ) }
+				description={ __(
+					'Extra tools appear automatically when these plugins are active. Manage them under Tools.',
+					'viagent'
+				) }
+			>
+				<ul className="viagent-integrations">
+					{ ( state?.integrations || [] ).map( ( item ) => (
+						<li
+							key={ item.slug }
+							className={ item.active ? 'is-active' : '' }
+						>
+							<span>{ item.name }</span>
+							<span>
+								{ item.active
+									? __( 'Active', 'viagent' )
+									: __( 'Not active', 'viagent' ) }
+							</span>
+						</li>
+					) ) }
+				</ul>
+			</Group>
 
-				<HealthChecks />
-			</div>
+			<Group
+				title={ __( 'Advanced', 'viagent' ) }
+				description={ __(
+					'Most sites can leave these off.',
+					'viagent'
+				) }
+			>
+				<div className="viagent-option">
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __(
+							'Compact tool list for all apps',
+							'viagent'
+						) }
+						help={ __(
+							'Shows AI apps 3 tools that look up the others, instead of the full list. Useful for apps or small models that struggle with many tools. Apps with a known tool limit, like Cursor, use this automatically when needed.',
+							'viagent'
+						) }
+						checked={ Boolean( state?.compact_mode ) }
+						disabled={ ! state }
+						onChange={ ( value ) =>
+							save( { compact_mode: value } )
+						}
+					/>
+				</div>
+				<div className="viagent-option">
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __(
+							'Delete all Viagent data when the plugin is deleted',
+							'viagent'
+						) }
+						help={ __(
+							'Removes connections, activity history and settings when you delete the plugin from the Plugins screen. Deactivating the plugin never deletes anything.',
+							'viagent'
+						) }
+						checked={ Boolean( state?.delete_data ) }
+						disabled={ ! state }
+						onChange={ ( value ) => save( { delete_data: value } ) }
+					/>
+				</div>
+			</Group>
 		</>
 	);
 }

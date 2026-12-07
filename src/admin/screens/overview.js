@@ -1,77 +1,221 @@
 /**
- * Overview: the home screen for returning users — status at a glance, what
- * needs attention, connected apps, recent changes and things to try.
+ * Overview: who can reach the site, what needs attention, what changed, and
+ * things to ask for.
  */
-import {
-	Button,
-	Card,
-	CardBody,
-	CardHeader,
-	Spinner,
-} from '@wordpress/components';
+import { Button, Icon } from '@wordpress/components';
+import { useCopyToClipboard } from '@wordpress/compose';
 import { humanTimeDiff } from '@wordpress/date';
-import { useEffect, useState } from '@wordpress/element';
+import { useCallback, useEffect, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { arrowRight, plus } from '@wordpress/icons';
+import { caution, copy } from '@wordpress/icons';
 
 import { api } from '../api';
-import { Badge, ClientMark, clientFor, humanizeTool } from '../components';
+import { ChangeRow, UndoModal } from '../changes';
+import { Skeleton, useToast } from '../components';
+import Hire from '../hire';
+import Line, { isWorking } from '../line';
 
-function StatusDot( { tone } ) {
-	return <span className={ `viagent-dot is-${ tone }` } aria-hidden="true" />;
+const settings = window.viagentSettings;
+const REFRESH = 20000;
+const TASKS_SHOWN = 5;
+
+/**
+ * The ready-made tasks as a message people can paste into any AI app.
+ */
+const MESSAGES = {
+	site_overview: __(
+		'Look around my site and suggest three things you could help me with.',
+		'viagent'
+	),
+	write_blog_post: __(
+		'Write a blog post about [topic] in the style of my other posts. Save it as a draft.',
+		'viagent'
+	),
+	improve_page: __(
+		'Read my [page name] page and suggest improvements. Don’t change anything yet.',
+		'viagent'
+	),
+	seo_audit: __(
+		'Find pages with weak or missing SEO and tell me which to fix first.',
+		'viagent'
+	),
+	fix_missing_alt_text: __(
+		'Find images without alt text and write descriptions for them.',
+		'viagent'
+	),
+	content_ideas: __(
+		'Look at what I’ve published and plan my next four weeks of posts.',
+		'viagent'
+	),
+	moderate_comments: __(
+		'Go through the comments waiting for approval and draft replies.',
+		'viagent'
+	),
+	store_report: __(
+		'How is my store doing? Include sales, open orders and low stock.',
+		'viagent'
+	),
+	add_product: __(
+		'Add a draft product: [name, price and a short description].',
+		'viagent'
+	),
+};
+
+function Task( { prompt } ) {
+	const toast = useToast();
+	const message = MESSAGES[ prompt.name ] || prompt.description;
+	const ref = useCopyToClipboard(
+		sprintf(
+			/* translators: 1: site name, 2: what to do */
+			__(
+				'Use the tools from my WordPress site “%1$s”. %2$s',
+				'viagent'
+			),
+			settings.siteName,
+			message
+		),
+		() => toast( __( 'Copied. Paste it into your AI app.', 'viagent' ) )
+	);
+
+	return (
+		<li>
+			<button type="button" ref={ ref } className="viagent-task">
+				<span>
+					<strong>{ prompt.title }</strong>
+					<span>{ message }</span>
+				</span>
+				<Icon icon={ copy } size={ 20 } />
+				<span className="screen-reader-text">
+					{ __( 'Copy message', 'viagent' ) }
+				</span>
+			</button>
+		</li>
+	);
 }
 
-export default function Overview( { state, navigate, onStateChange } ) {
+function headline( state, connections ) {
+	if ( state?.paused ) {
+		return __( 'AI access is paused', 'viagent' );
+	}
+	const connected = connections.filter( ( c ) => c.last_used_at );
+	const working = connected.filter( isWorking );
+	if ( working.length === 1 ) {
+		return sprintf(
+			/* translators: %s: app name */
+			__( '%s is working on your site', 'viagent' ),
+			working[ 0 ].name
+		);
+	}
+	if ( working.length ) {
+		return sprintf(
+			/* translators: %d: number of apps */
+			_n(
+				'%d AI app is working on your site',
+				'%d AI apps are working on your site',
+				working.length,
+				'viagent'
+			),
+			working.length
+		);
+	}
+	if ( connected.length ) {
+		return sprintf(
+			/* translators: %d: number of connected apps */
+			_n(
+				'%d AI app can work on your site',
+				'%d AI apps can work on your site',
+				connected.length,
+				'viagent'
+			),
+			connected.length
+		);
+	}
+	return __( 'No AI apps are connected yet', 'viagent' );
+}
+
+function subline( state, connections ) {
+	if ( state?.paused ) {
+		return __(
+			'Connected apps can’t reach your site until you switch access back on.',
+			'viagent'
+		);
+	}
+	if ( connections.some( isWorking ) ) {
+		return __( 'Changes show up below as they happen.', 'viagent' );
+	}
+	// Connections refresh while the page is open; the state doesn't.
+	const [ latest ] = [
+		state?.last_activity,
+		...connections.map( ( connection ) => connection.last_used_at ),
+	]
+		.filter( Boolean )
+		.sort()
+		.reverse();
+	if ( latest ) {
+		return sprintf(
+			/* translators: %s: relative time, e.g. "2 days ago" */
+			__( 'Last activity %s.', 'viagent' ),
+			humanTimeDiff( latest )
+		);
+	}
+	return __(
+		'It takes about a minute. Everything an app does is logged here, and you can undo content changes.',
+		'viagent'
+	);
+}
+
+export default function Overview( { state, navigate, onTogglePaused } ) {
 	const [ connections, setConnections ] = useState( null );
 	const [ activity, setActivity ] = useState( null );
 	const [ health, setHealth ] = useState( null );
 	const [ prompts, setPrompts ] = useState( null );
+	const [ allTasks, setAllTasks ] = useState( false );
+	const [ undoing, setUndoing ] = useState( null );
 
-	useEffect( () => {
+	// On failure keep what is on screen; only the first load falls back to empty.
+	const refresh = useCallback( () => {
 		api.listConnections()
 			.then( setConnections )
-			.catch( () => setConnections( [] ) );
+			.catch( () => setConnections( ( current ) => current || [] ) );
 		api.listActivity( 1, 'changes' )
-			.then( ( data ) => setActivity( data.items.slice( 0, 5 ) ) )
-			.catch( () => setActivity( [] ) );
+			.then( ( data ) => setActivity( data.items.slice( 0, 6 ) ) )
+			.catch( () => setActivity( ( current ) => current || [] ) );
+	}, [] );
+
+	useEffect( () => {
+		refresh();
 		api.getHealth()
 			.then( setHealth )
-			.catch( () => setHealth( { checks: [] } ) );
+			.catch( () => {} );
 		api.listPrompts()
 			.then( ( list ) =>
 				setPrompts( list.filter( ( p ) => p.enabled && p.available ) )
 			)
 			.catch( () => setPrompts( [] ) );
-	}, [] );
 
-	const connected = ( connections || [] ).filter( ( c ) => c.last_used_at );
-	const waiting = ( connections || [] ).filter( ( c ) => ! c.last_used_at );
+		const timer = setInterval( () => {
+			if ( ! document.hidden ) {
+				refresh();
+			}
+		}, REFRESH );
+		return () => clearInterval( timer );
+	}, [ refresh ] );
 
 	const attention = [];
-	if ( state?.paused ) {
-		attention.push( {
-			tone: 'warning',
-			text: __(
-				'AI access is paused. Connected apps can’t reach your site.',
-				'viagent'
-			),
-			action: __( 'Resume', 'viagent' ),
-			onClick: async () =>
-				onStateChange( await api.updateSettings( { paused: false } ) ),
-		} );
-	}
-	waiting.forEach( ( connection ) =>
-		attention.push( {
-			tone: 'warning',
-			text: sprintf(
-				/* translators: %s: connection name */
-				__( '%s is set up but hasn’t connected yet.', 'viagent' ),
-				connection.name
-			),
-			action: __( 'Show me how', 'viagent' ),
-			onClick: () => navigate( 'connect' ),
-		} )
-	);
+	( connections || [] )
+		.filter( ( connection ) => ! connection.last_used_at )
+		.forEach( ( connection ) =>
+			attention.push( {
+				id: `waiting-${ connection.type }-${ connection.id }`,
+				text: sprintf(
+					/* translators: %s: connection name */
+					__( '%s is set up but hasn’t connected yet.', 'viagent' ),
+					connection.name
+				),
+				action: __( 'Show me how to finish', 'viagent' ),
+				onClick: () => navigate( 'connect', connection.client ),
+			} )
+		);
 	( health?.checks || [] )
 		.filter(
 			( check ) =>
@@ -80,17 +224,17 @@ export default function Overview( { state, navigate, onStateChange } ) {
 		)
 		.forEach( ( check ) =>
 			attention.push( {
-				tone: check.status === 'critical' ? 'danger' : 'warning',
+				id: check.id,
 				text: `${ check.label }: ${ check.message }`,
-				action: __( 'Fix it', 'viagent' ),
+				action: __( 'How to fix it', 'viagent' ),
 				onClick: () => navigate( 'settings' ),
 			} )
 		);
 	if ( state?.allow_permanent_delete ) {
 		attention.push( {
-			tone: 'warning',
+			id: 'permanent-delete',
 			text: __(
-				'Permanent deletion is allowed — AI apps can delete things that can’t be undone.',
+				'Permanent deletion is allowed. AI apps can delete things you can’t get back.',
 				'viagent'
 			),
 			action: __( 'Review', 'viagent' ),
@@ -98,265 +242,119 @@ export default function Overview( { state, navigate, onStateChange } ) {
 		} );
 	}
 
-	const loading = connections === null;
-	let headline = __( 'No AI apps are connected yet', 'viagent' );
-	if ( connected.length ) {
-		headline = sprintf(
-			/* translators: %d: number of connected apps */
-			_n(
-				'%d AI app is working on your site',
-				'%d AI apps are working on your site',
-				connected.length,
-				'viagent'
-			),
-			connected.length
-		);
-	}
-
 	return (
 		<div className="viagent-overview">
-			<section
-				className={ `viagent-hero ${ state?.paused ? 'is-paused' : '' }` }
-			>
-				<div className="viagent-hero__text">
-					<span className="viagent-hero__eyebrow">
-						<StatusDot
-							tone={ state?.paused ? 'warning' : 'success' }
+			<section className="viagent-panel viagent-status">
+				{ connections === null || state === null ? (
+					<Skeleton rows={ 4 } />
+				) : (
+					<>
+						<h2>{ headline( state, connections ) }</h2>
+						<p>{ subline( state, connections ) }</p>
+						<Line
+							connections={ connections }
+							state={ state }
+							onToggle={ onTogglePaused }
+							navigate={ navigate }
 						/>
-						{ state?.paused
-							? __( 'Paused', 'viagent' )
-							: __( 'AI access on', 'viagent' ) }
-					</span>
-					<h2>
-						{ loading ? __( 'Loading…', 'viagent' ) : headline }
-					</h2>
-					<p>
-						{ state?.last_activity
-							? sprintf(
-									/* translators: %s: relative time */
-									__(
-										'Last activity %s. Every change is logged and can be undone.',
-										'viagent'
-									),
-									humanTimeDiff( state.last_activity )
-								)
-							: __(
-									'Connect Claude, ChatGPT, Cursor or another AI app in about a minute. Every change it makes is logged and can be undone.',
-									'viagent'
-								) }
-					</p>
-				</div>
-				<div className="viagent-hero__actions">
-					<Button
-						variant="primary"
-						icon={ plus }
-						onClick={ () => navigate( 'connect' ) }
-					>
-						{ __( 'Connect an app', 'viagent' ) }
-					</Button>
-					<Button
-						variant="secondary"
-						onClick={ async () =>
-							onStateChange(
-								await api.updateSettings( {
-									paused: ! state?.paused,
-								} )
-							)
-						}
-					>
-						{ state?.paused
-							? __( 'Resume AI access', 'viagent' )
-							: __( 'Pause AI access', 'viagent' ) }
-					</Button>
-				</div>
+					</>
+				) }
 			</section>
 
 			{ attention.length > 0 && (
-				<Card className="viagent-attention">
-					<CardHeader>
-						<h3>{ __( 'Needs your attention', 'viagent' ) }</h3>
-						<Badge tone="warning">{ attention.length }</Badge>
-					</CardHeader>
-					<CardBody className="viagent-attention__list">
-						{ attention.map( ( item ) => (
-							<div
-								className="viagent-attention__item"
-								key={ item.text }
-							>
-								<StatusDot tone={ item.tone } />
-								<span>{ item.text }</span>
-								<Button
-									variant="secondary"
-									size="compact"
-									onClick={ item.onClick }
-								>
-									{ item.action }
-								</Button>
-							</div>
-						) ) }
-					</CardBody>
-				</Card>
+				<ul
+					className="viagent-attention"
+					aria-label={ __( 'Needs your attention', 'viagent' ) }
+				>
+					{ attention.map( ( item ) => (
+						<li key={ item.id }>
+							<Icon icon={ caution } size={ 20 } />
+							<span>{ item.text }</span>
+							<Button variant="link" onClick={ item.onClick }>
+								{ item.action }
+							</Button>
+						</li>
+					) ) }
+				</ul>
 			) }
 
 			<div className="viagent-overview__grid">
-				<Card>
-					<CardHeader>
-						<h3>{ __( 'Connected apps', 'viagent' ) }</h3>
-						<Button
-							variant="link"
-							onClick={ () => navigate( 'connections' ) }
-						>
-							{ __( 'Manage', 'viagent' ) }
-						</Button>
-					</CardHeader>
-					<CardBody className="viagent-mini-list">
-						{ loading && <Spinner /> }
-						{ ! loading && ! connections.length && (
-							<p className="viagent-muted">
-								{ __( 'Nothing connected yet.', 'viagent' ) }
-							</p>
-						) }
-						{ ( connections || [] )
-							.slice( 0, 5 )
-							.map( ( connection ) => (
-								<div
-									className="viagent-mini-list__row"
-									key={ `${ connection.type }-${ connection.id }` }
-								>
-									<ClientMark
-										client={ clientFor(
-											connection.client
-										) }
-										size="small"
-									/>
-									<div className="viagent-mini-list__main">
-										<strong>{ connection.name }</strong>
-										<span className="viagent-muted">
-											{ connection.last_used_at
-												? sprintf(
-														/* translators: %s: relative time */
-														__(
-															'Active %s',
-															'viagent'
-														),
-														humanTimeDiff(
-															connection.last_used_at
-														)
-													)
-												: __(
-														'Not connected yet',
-														'viagent'
-													) }
-										</span>
-									</div>
-									<StatusDot
-										tone={
-											connection.last_used_at
-												? 'success'
-												: 'warning'
-										}
-									/>
-								</div>
-							) ) }
-					</CardBody>
-				</Card>
-
-				<Card>
-					<CardHeader>
+				<section className="viagent-panel">
+					<div className="viagent-panel__header">
 						<h3>{ __( 'Recent changes', 'viagent' ) }</h3>
-						<Button
-							variant="link"
-							onClick={ () => navigate( 'activity' ) }
-						>
-							{ __( 'View all', 'viagent' ) }
-						</Button>
-					</CardHeader>
-					<CardBody className="viagent-mini-list">
-						{ activity === null && <Spinner /> }
-						{ activity?.length === 0 && (
-							<p className="viagent-muted">
-								{ __(
-									'When an AI app changes something, it shows up here — with an Undo button.',
-									'viagent'
-								) }
-							</p>
-						) }
-						{ ( activity || [] ).map( ( item ) => (
-							<div
-								className="viagent-mini-list__row"
-								key={ item.id }
+						{ activity?.length > 0 && (
+							<Button
+								variant="link"
+								onClick={ () => navigate( 'activity' ) }
 							>
-								<div className="viagent-mini-list__main">
-									<strong>
-										{ humanizeTool( item.tool ) }
-										{ item.object && (
-											<span className="viagent-muted">
-												{ ' ' }
-												· { item.object.title }
-											</span>
+								{ __( 'View all', 'viagent' ) }
+							</Button>
+						) }
+					</div>
+					{ activity === null && <Skeleton rows={ 4 } /> }
+					{ activity?.length === 0 && (
+						<p className="viagent-panel__empty">
+							{ __(
+								'When an AI app changes something, it shows up here with an Undo button.',
+								'viagent'
+							) }
+						</p>
+					) }
+					{ ( activity || [] ).map( ( item ) => (
+						<ChangeRow
+							key={ item.id }
+							item={ item }
+							onUndo={ setUndoing }
+						/>
+					) ) }
+				</section>
+
+				{ prompts?.length > 0 && (
+					<section className="viagent-tasks">
+						<h3>{ __( 'Things to ask for', 'viagent' ) }</h3>
+						<p className="viagent-muted">
+							{ __(
+								'Click one to copy it, then paste it into your AI app.',
+								'viagent'
+							) }
+						</p>
+						<ul>
+							{ prompts
+								.slice( 0, allTasks ? undefined : TASKS_SHOWN )
+								.map( ( prompt ) => (
+									<Task
+										key={ prompt.name }
+										prompt={ prompt }
+									/>
+								) ) }
+						</ul>
+						{ prompts.length > TASKS_SHOWN && (
+							<Button
+								variant="link"
+								aria-expanded={ allTasks }
+								onClick={ () => setAllTasks( ! allTasks ) }
+							>
+								{ allTasks
+									? __( 'Show fewer', 'viagent' )
+									: sprintf(
+											/* translators: %d: number of tasks */
+											__( 'Show all %d', 'viagent' ),
+											prompts.length
 										) }
-									</strong>
-									<span className="viagent-muted">
-										{ item.connection }
-										{ item.agent
-											? ` (${ sprintf(
-													/* translators: %s: program name, e.g. curl */
-													__( 'via %s', 'viagent' ),
-													item.agent
-												) })`
-											: '' }{ ' ' }
-										· { humanTimeDiff( item.created_at ) }
-									</span>
-								</div>
-								{ item.status !== 'ok' && (
-									<Badge tone="danger">
-										{ __( 'Failed', 'viagent' ) }
-									</Badge>
-								) }
-								{ item.reverted_at && (
-									<Badge>{ __( 'Undone', 'viagent' ) }</Badge>
-								) }
-							</div>
-						) ) }
-					</CardBody>
-				</Card>
+							</Button>
+						) }
+					</section>
+				) }
 			</div>
 
-			{ prompts?.length > 0 && (
-				<Card>
-					<CardHeader>
-						<div>
-							<h3>
-								{ __(
-									'Ready-made tasks your AI can do',
-									'viagent'
-								) }
-							</h3>
-							<p className="viagent-muted">
-								{ __(
-									'Find them in your AI app’s “+” or / menu — or just ask in your own words.',
-									'viagent'
-								) }
-							</p>
-						</div>
-						<Button
-							variant="link"
-							icon={ arrowRight }
-							iconPosition="right"
-							onClick={ () => navigate( 'tools' ) }
-						>
-							{ __( 'All tools', 'viagent' ) }
-						</Button>
-					</CardHeader>
-					<CardBody className="viagent-task-grid">
-						{ prompts.map( ( prompt ) => (
-							<div className="viagent-task" key={ prompt.name }>
-								<strong>{ prompt.title }</strong>
-								<span>{ prompt.description }</span>
-							</div>
-						) ) }
-					</CardBody>
-				</Card>
+			<Hire />
+
+			{ undoing && (
+				<UndoModal
+					item={ undoing }
+					onClose={ () => setUndoing( null ) }
+					onDone={ refresh }
+				/>
 			) }
 		</div>
 	);

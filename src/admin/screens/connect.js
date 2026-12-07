@@ -3,26 +3,25 @@
  */
 import {
 	Button,
-	Card,
-	CardBody,
-	Modal,
+	Icon,
 	Notice,
-	Spinner,
+	SearchControl,
 	TextControl,
 	ToggleControl,
 } from '@wordpress/components';
-import { useCallback, useEffect, useState } from '@wordpress/element';
+import { useCallback, useEffect, useId, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { arrowLeft, check, external } from '@wordpress/icons';
+import { arrowLeft, chevronRight, external, globe } from '@wordpress/icons';
 
 import { api } from '../api';
 import {
-	Badge,
+	AbilityList,
 	ClientMark,
 	CodeBlock,
 	CopyButton,
 	CopyField,
 } from '../components';
+import { Dialog } from '../dialog';
 import { deeplink, fillTemplate } from '../snippets';
 
 const settings = window.viagentSettings;
@@ -39,29 +38,25 @@ const ACCESS = [
 		id: 'read',
 		title: __( 'Read only', 'viagent' ),
 		description: __(
-			'Can look at your posts, pages, media and comments. Cannot change anything.',
+			'For questions, like “Summarize my latest posts”.',
 			'viagent'
 		),
-		example: __( '“Summarize my latest posts”', 'viagent' ),
 	},
 	{
 		id: 'content',
 		title: __( 'Write content', 'viagent' ),
 		description: __(
-			'Can write and edit posts and pages, upload images, and manage categories and comments.',
+			'For writing, like “Draft a blog post about our spring sale”. Right for most people.',
 			'viagent'
 		),
-		example: __( '“Draft a blog post about our spring sale”', 'viagent' ),
-		recommended: true,
 	},
 	{
 		id: 'admin',
 		title: __( 'Store manager', 'viagent' ),
 		description: __(
-			'Everything above plus WooCommerce orders, coupons and store reports.',
+			'For your shop too, like “Which orders still need to be shipped?”',
 			'viagent'
 		),
-		example: __( '“Which orders still need to be shipped?”', 'viagent' ),
 		store: true,
 	},
 ];
@@ -78,25 +73,30 @@ const EXAMPLE_PROMPTS = [
 	__( 'Find my posts that have no featured image.', 'viagent' ),
 ];
 
-function stepClass( index, step ) {
-	if ( index + 1 === step ) {
-		return 'is-current';
-	}
-	return index + 1 < step ? 'is-done' : '';
-}
-
-function Steps( { step } ) {
-	const labels = [
-		__( 'Choose your AI app', 'viagent' ),
-		__( 'Choose what it can do', 'viagent' ),
-		__( 'Connect', 'viagent' ),
-	];
+/**
+ * Where you are in the wizard. Finished steps link back while nothing was created.
+ *
+ * @param {Object}            props
+ * @param {string[]}          props.labels  Step labels.
+ * @param {number}            props.current Index of the current step.
+ * @param {(() => void)|null} props.onStart Go back to the first step.
+ */
+function Steps( { labels, current, onStart } ) {
 	return (
 		<ol className="viagent-steps">
 			{ labels.map( ( label, index ) => (
-				<li key={ label } className={ stepClass( index, step ) }>
-					<span className="viagent-steps__number">{ index + 1 }</span>
-					{ label }
+				<li
+					key={ label }
+					aria-current={ index === current ? 'step' : undefined }
+					className={ index < current ? 'is-done' : '' }
+				>
+					{ index === 0 && current > 0 && onStart ? (
+						<button type="button" onClick={ onStart }>
+							{ label }
+						</button>
+					) : (
+						label
+					) }
 				</li>
 			) ) }
 		</ol>
@@ -125,39 +125,50 @@ function statusByClient( connections ) {
 	return map;
 }
 
-function ClientStatus( { status } ) {
-	if ( ! status ) {
-		return null;
+function clientHint( client, status, soon ) {
+	if ( status === 'connected' ) {
+		return __( 'Connected', 'viagent' );
 	}
-	return status.status === 'connected' ? (
-		<span className="viagent-client__status is-connected">
-			{ __( 'Connected', 'viagent' ) }
-		</span>
-	) : (
-		<span className="viagent-client__status is-waiting">
-			{ __( 'Set up · not connected yet', 'viagent' ) }
-		</span>
-	);
+	if ( status === 'waiting' ) {
+		return __( 'Not connected yet', 'viagent' );
+	}
+	if ( soon ) {
+		return __( 'Coming soon', 'viagent' );
+	}
+	return client.deeplink ? __( 'One click', 'viagent' ) : null;
 }
 
 function ChooseClient( { onSelect, statuses, onHelp } ) {
+	const [ search, setSearch ] = useState( '' );
+	const needle = search.trim().toLowerCase();
 	const waiting = settings.clients.filter(
 		( client ) => statuses[ client.slug ]?.status === 'waiting'
 	);
+	const groups = GROUPS.map( ( group ) => ( {
+		...group,
+		clients: settings.clients.filter(
+			( client ) =>
+				client.group === group.id &&
+				// "Other app" always stays, as the way out when nothing matches.
+				( group.id === 'other' ||
+					`${ client.name } ${ client.tagline }`
+						.toLowerCase()
+						.includes( needle ) )
+		),
+	} ) ).filter( ( group ) => group.clients.length );
 
 	return (
-		<div className="viagent-client-groups">
+		<>
 			{ waiting.map( ( client ) => (
 				<Notice
 					key={ client.slug }
 					status="warning"
 					isDismissible={ false }
-					className="viagent-waiting-notice"
 					actions={ [
 						{
 							label: __( 'Show me how to finish', 'viagent' ),
 							onClick: () => onHelp( client ),
-							variant: 'primary',
+							variant: 'secondary',
 						},
 					] }
 				>
@@ -172,83 +183,56 @@ function ChooseClient( { onSelect, statuses, onHelp } ) {
 				</Notice>
 			) ) }
 
-			{ GROUPS.map( ( group ) => {
-				const clients = settings.clients.filter(
-					( client ) => client.group === group.id
-				);
-				if ( ! clients.length ) {
-					return null;
-				}
-				return (
-					<section key={ group.id }>
-						<h3 className="viagent-group-title">{ group.label }</h3>
-						<div className="viagent-client-grid">
-							{ clients.map( ( client ) => {
-								const soon =
-									client.auth === 'oauth' && ! settings.oauth;
-								let badge = null;
-								if ( soon ) {
-									badge = (
-										<Badge>
-											{ __( 'Coming soon', 'viagent' ) }
-										</Badge>
-									);
-								} else if ( client.auth === 'oauth' ) {
-									badge = (
-										<Badge tone="success">
-											{ __( 'Sign in', 'viagent' ) }
-										</Badge>
-									);
-								} else if ( client.deeplink ) {
-									badge = (
-										<Badge tone="success">
-											{ __( 'One-click', 'viagent' ) }
-										</Badge>
-									);
-								}
-								return (
+			<SearchControl
+				__nextHasNoMarginBottom
+				className="viagent-client-search"
+				label={ __( 'Find your app', 'viagent' ) }
+				placeholder={ __( 'Find your app', 'viagent' ) }
+				value={ search }
+				onChange={ setSearch }
+			/>
+
+			{ groups.map( ( group ) => (
+				<section key={ group.id } className="viagent-client-group">
+					<h3>{ group.label }</h3>
+					<ul>
+						{ group.clients.map( ( client ) => {
+							const soon =
+								client.auth === 'oauth' && ! settings.oauth;
+							const status = statuses[ client.slug ]?.status;
+							const hint = clientHint( client, status, soon );
+							return (
+								<li key={ client.slug }>
 									<button
-										key={ client.slug }
 										type="button"
-										className={ `viagent-client ${
-											statuses[ client.slug ]
-												? `has-${ statuses[ client.slug ].status }`
-												: ''
-										}` }
+										className="viagent-client"
 										disabled={ soon }
 										onClick={ () => onSelect( client ) }
 									>
-										<span className="viagent-client__top">
-											<ClientMark client={ client } />
-											{ badge }
+										<ClientMark client={ client } />
+										<span className="viagent-client__text">
+											<strong>{ client.name }</strong>
+											<span>{ client.tagline }</span>
 										</span>
-										<strong className="viagent-client__name">
-											{ client.name }
-										</strong>
-										<span className="viagent-client__tagline">
-											{ client.tagline }
-										</span>
-										<span className="viagent-client__footer">
-											<ClientStatus
-												status={
-													statuses[ client.slug ]
-												}
-											/>
+										{ hint && (
 											<span
-												className="viagent-client__arrow"
-												aria-hidden="true"
+												className={ `viagent-client__hint is-${ status }` }
 											>
-												→
+												{ hint }
 											</span>
-										</span>
+										) }
+										<Icon
+											icon={ chevronRight }
+											size={ 20 }
+										/>
 									</button>
-								);
-							} ) }
-						</div>
-					</section>
-				);
-			} ) }
-		</div>
+								</li>
+							);
+						} ) }
+					</ul>
+				</section>
+			) ) }
+		</>
 	);
 }
 
@@ -282,20 +266,16 @@ function firstPrompt( client ) {
 }
 
 /**
- * A numbered step section.
+ * One instruction in the setup sequence, numbered by CSS.
  *
  * @param {Object}  props
- * @param {number}  props.number   Step number.
  * @param {string}  props.title    Title.
  * @param {Element} props.children Content.
  */
-function Section( { number, title, children } ) {
+function Section( { title, children } ) {
 	return (
 		<section className="viagent-section">
-			<h3 className="viagent-section__title">
-				<span className="viagent-section__number">{ number }</span>
-				{ title }
-			</h3>
+			<h3>{ title }</h3>
 			<div className="viagent-section__body">{ children }</div>
 		</section>
 	);
@@ -306,16 +286,14 @@ function Section( { number, title, children } ) {
  *
  * @param {Object}  props
  * @param {Object}  props.client  Catalog entry.
- * @param {number}  props.start   Number of the first section.
  * @param {boolean} props.inModal Shown in the help dialog (no live status).
  */
-function FinishSteps( { client, start, inModal = false } ) {
+function FinishSteps( { client, inModal = false } ) {
 	const prompt = firstPrompt( client );
 	return (
 		<>
 			{ client.verify && (
 				<Section
-					number={ start }
 					title={ sprintf(
 						/* translators: %s: app name */
 						__( 'Check that %s can see your site', 'viagent' ),
@@ -326,7 +304,6 @@ function FinishSteps( { client, start, inModal = false } ) {
 				</Section>
 			) }
 			<Section
-				number={ client.verify ? start + 1 : start }
 				title={ sprintf(
 					/* translators: %s: app name */
 					__( 'Send this first message in %s', 'viagent' ),
@@ -347,7 +324,7 @@ function FinishSteps( { client, start, inModal = false } ) {
 								'viagent'
 							)
 						: __(
-								'The first time, your AI asks for permission to use your site’s tools — choose “Allow”. The box below turns green as soon as it connects.',
+								'The first time, your AI asks for permission to use your site’s tools — choose “Allow”. This page shows it as soon as your app connects.',
 								'viagent'
 							) }
 				</p>
@@ -367,14 +344,39 @@ function FinishSteps( { client, start, inModal = false } ) {
 function HelpModal( { client, onClose, onRedo } ) {
 	const bridge = ( client.template || '' ).includes( 'mcp-remote' );
 	return (
-		<Modal
+		<Dialog
 			title={ sprintf(
 				/* translators: %s: app name */
 				__( 'Finish connecting %s', 'viagent' ),
 				client.name
 			) }
-			onRequestClose={ onClose }
-			className="viagent-help-modal"
+			icon={ <ClientMark client={ client } /> }
+			size="medium"
+			onClose={ onClose }
+			footer={
+				<>
+					<p className="viagent-muted">
+						{ __(
+							'Still not working? Start over, then revoke the old one under Connections.',
+							'viagent'
+						) }
+					</p>
+					<Button
+						__next40pxDefaultSize
+						variant="tertiary"
+						onClick={ onRedo }
+					>
+						{ __( 'Set it up again', 'viagent' ) }
+					</Button>
+					<Button
+						__next40pxDefaultSize
+						variant="primary"
+						onClick={ onClose }
+					>
+						{ __( 'Got it', 'viagent' ) }
+					</Button>
+				</>
+			}
 		>
 			<div className="viagent-connect-steps">
 				{ settings.isLocal && bridge && (
@@ -389,23 +391,9 @@ function HelpModal( { client, onClose, onRedo } ) {
 						</code>
 					</Notice>
 				) }
-				<FinishSteps client={ client } start={ 1 } inModal />
-				<p className="viagent-muted">
-					{ __(
-						'Still not working? Create a fresh connection and follow the steps again — the old one can be revoked under Connections.',
-						'viagent'
-					) }
-				</p>
-				<div className="viagent-actions">
-					<Button variant="tertiary" onClick={ onClose }>
-						{ __( 'Close', 'viagent' ) }
-					</Button>
-					<Button variant="secondary" onClick={ onRedo }>
-						{ __( 'Set it up again', 'viagent' ) }
-					</Button>
-				</div>
+				<FinishSteps client={ client } inModal />
 			</div>
-		</Modal>
+		</Dialog>
 	);
 }
 
@@ -415,13 +403,15 @@ function ChooseAccess( { client, onBack, onCreated } ) {
 	const [ name, setName ] = useState( client.name );
 	const [ busy, setBusy ] = useState( false );
 	const [ error, setError ] = useState( null );
+	const id = useId();
 
-	const selectLevel = ( id ) => {
-		setLevel( id );
-		setDraftOnly( id !== 'admin' );
+	const selectLevel = ( value ) => {
+		setLevel( value );
+		setDraftOnly( value !== 'admin' );
 	};
 
-	const create = async () => {
+	const create = async ( event ) => {
+		event.preventDefault();
 		setBusy( true );
 		setError( null );
 		try {
@@ -439,125 +429,124 @@ function ChooseAccess( { client, onBack, onCreated } ) {
 	};
 
 	return (
-		<div className="viagent-access">
-			<div
-				className="viagent-access__cards"
-				role="group"
-				aria-label={ __( 'Access level', 'viagent' ) }
-			>
-				{ ACCESS.filter(
-					( option ) => ! option.store || settings.store
-				).map( ( option ) => (
-					<button
-						key={ option.id }
-						type="button"
-						aria-pressed={ level === option.id }
-						className={ `viagent-access-card ${
-							level === option.id ? 'is-selected' : ''
-						}` }
-						onClick={ () => selectLevel( option.id ) }
-					>
-						<span className="viagent-access-card__title">
-							{ option.title }
-							{ option.recommended && (
-								<Badge tone="success">
-									{ __( 'Recommended', 'viagent' ) }
-								</Badge>
-							) }
-						</span>
-						<span className="viagent-access-card__description">
-							{ option.description }
-						</span>
-						<span className="viagent-access-card__example">
-							{ option.example }
-						</span>
-					</button>
-				) ) }
-			</div>
+		<form className="viagent-split" onSubmit={ create }>
+			<div className="viagent-access">
+				<fieldset className="viagent-choices">
+					<legend className="screen-reader-text">
+						{ __( 'Access level', 'viagent' ) }
+					</legend>
+					{ ACCESS.filter(
+						( option ) => ! option.store || settings.store
+					).map( ( option ) => (
+						// eslint-disable-next-line jsx-a11y/label-has-associated-control -- the text is nested deeper than the rule looks.
+						<label key={ option.id } htmlFor={ id + option.id }>
+							<input
+								type="radio"
+								id={ id + option.id }
+								name={ id }
+								checked={ level === option.id }
+								onChange={ () => selectLevel( option.id ) }
+							/>
+							<span>
+								<strong>{ option.title }</strong>
+								<span>{ option.description }</span>
+							</span>
+						</label>
+					) ) }
+				</fieldset>
 
-			{ level !== 'read' && (
-				<Card className="viagent-access__options">
-					<CardBody>
-						<ToggleControl
-							__nextHasNoMarginBottom
-							label={ __( 'Drafts only (safest)', 'viagent' ) }
-							help={
-								draftOnly
-									? __(
-											'The AI can create and edit drafts, but cannot publish, delete, or change anything visitors already see. You review and publish.',
-											'viagent'
-										)
-									: __(
-											'The AI can publish and delete directly. Deleted items go to the trash, and you can undo changes from the Activity screen.',
-											'viagent'
-										)
-							}
-							checked={ draftOnly }
-							onChange={ setDraftOnly }
-						/>
-					</CardBody>
-				</Card>
-			) }
-
-			<TextControl
-				__next40pxDefaultSize
-				__nextHasNoMarginBottom
-				label={ __( 'Connection name', 'viagent' ) }
-				help={ __(
-					'Helps you recognise it later, e.g. “Claude on my laptop”.',
-					'viagent'
+				{ level !== 'read' && (
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __( 'Drafts only (safest)', 'viagent' ) }
+						help={
+							draftOnly
+								? __(
+										'The AI prepares drafts. You review and publish them.',
+										'viagent'
+									)
+								: __(
+										'The AI can change what visitors see. Deleted posts go to the trash, and you can undo most changes under Activity.',
+										'viagent'
+									)
+						}
+						checked={ draftOnly }
+						onChange={ setDraftOnly }
+					/>
 				) }
-				value={ name }
-				onChange={ setName }
-			/>
 
-			<p className="viagent-muted">
-				{ sprintf(
-					/* translators: %s: user display name */
-					__(
-						'The AI will act as you (%s) with at most Editor-level access, even if you are an administrator. It can never manage plugins, themes, users or settings.',
+				<TextControl
+					__next40pxDefaultSize
+					__nextHasNoMarginBottom
+					label={ __( 'Connection name', 'viagent' ) }
+					help={ __(
+						'Helps you recognise it later, e.g. “Claude on my laptop”.',
 						'viagent'
-					),
-					settings.user
+					) }
+					value={ name }
+					onChange={ setName }
+				/>
+
+				{ error && (
+					<Notice status="error" isDismissible={ false }>
+						{ error }
+					</Notice>
 				) }
-			</p>
 
-			{ error && (
-				<Notice status="error" isDismissible={ false }>
-					{ error }
-				</Notice>
-			) }
-
-			<div className="viagent-actions">
-				<Button
-					variant="tertiary"
-					icon={ arrowLeft }
-					onClick={ onBack }
-				>
-					{ __( 'Back', 'viagent' ) }
-				</Button>
-				<Button
-					variant="primary"
-					isBusy={ busy }
-					disabled={ busy }
-					onClick={ create }
-				>
-					{ __( 'Create connection', 'viagent' ) }
-				</Button>
+				<div className="viagent-actions">
+					<Button
+						variant="tertiary"
+						icon={ arrowLeft }
+						onClick={ onBack }
+					>
+						{ __( 'Back', 'viagent' ) }
+					</Button>
+					<Button
+						variant="primary"
+						type="submit"
+						isBusy={ busy }
+						disabled={ busy }
+					>
+						{ __( 'Create connection', 'viagent' ) }
+					</Button>
+				</div>
 			</div>
-		</div>
+
+			<aside className="viagent-aside" aria-live="polite">
+				<h3>
+					{ sprintf(
+						/* translators: %s: app name */
+						__( 'What %s can do', 'viagent' ),
+						client.name
+					) }
+				</h3>
+				<AbilityList level={ level } draftOnly={ draftOnly } />
+				<p className="viagent-muted">
+					{ sprintf(
+						/* translators: %s: user display name */
+						__(
+							'It acts as you (%s), with Editor-level access at most, even if you are an administrator.',
+							'viagent'
+						),
+						settings.user
+					) }
+				</p>
+			</aside>
+		</form>
 	);
 }
 
 /**
- * Polls until the app has connected, then celebrates.
+ * Watches for the app's first request, then suggests what to ask. Stays in
+ * view next to the steps, so nothing moves while someone is copying.
  *
  * @param {Object}                 props
+ * @param {Object}                 props.client      Catalog entry.
  * @param {() => Promise<boolean>} props.isConnected Async check.
  * @param {() => void}             props.onDone      Done handler.
  * @param {() => void}             props.onAnother   "Connect another app" handler.
  */
-function WaitForConnection( { isConnected, onDone, onAnother } ) {
+function WaitForConnection( { client, isConnected, onDone, onAnother } ) {
 	const [ connected, setConnected ] = useState( false );
 
 	useEffect( () => {
@@ -576,63 +565,64 @@ function WaitForConnection( { isConnected, onDone, onAnother } ) {
 		return () => clearInterval( timer );
 	}, [ connected, isConnected ] );
 
-	if ( ! connected ) {
-		return (
-			<div className="viagent-waiting">
-				<Spinner />
-				<div>
-					<strong>
-						{ __(
-							'Waiting for your AI app to connect…',
-							'viagent'
-						) }
-					</strong>
-					<p>
-						{ __(
-							'Finish the steps above and send the first message. This page updates by itself.',
-							'viagent'
-						) }
-					</p>
-				</div>
-			</div>
-		);
-	}
-
 	return (
-		<div className="viagent-success">
-			<span className="viagent-success__icon" aria-hidden="true">
-				✓
-			</span>
-			<h3>
-				{ __(
-					'Connected! Your AI can now work on your site.',
-					'viagent'
-				) }
-			</h3>
-			<p>{ __( 'Try asking it:', 'viagent' ) }</p>
-			<ul className="viagent-prompts">
-				{ EXAMPLE_PROMPTS.map( ( prompt ) => (
-					<li key={ prompt }>
-						<span>{ prompt }</span>
-						<CopyButton text={ prompt } />
-					</li>
-				) ) }
-			</ul>
-			<p className="viagent-muted">
-				{ __(
-					'Tip: many apps also offer ready-made tasks from your site, such as “Write a blog post” or “SEO check-up” — look in the “+” or / menu.',
-					'viagent'
-				) }
-			</p>
-			<div className="viagent-actions">
-				<Button variant="secondary" onClick={ onAnother }>
-					{ __( 'Connect another app', 'viagent' ) }
-				</Button>
-				<Button variant="primary" onClick={ onDone }>
-					{ __( 'Done', 'viagent' ) }
-				</Button>
+		<aside
+			className={ `viagent-aside viagent-link ${
+				connected ? 'is-connected' : ''
+			}` }
+		>
+			<div className="viagent-link__line" aria-hidden="true">
+				<ClientMark client={ client } />
+				<span className="viagent-link__wire" />
+				<Icon icon={ globe } size={ 24 } />
 			</div>
-		</div>
+			<div role="status">
+				<h3>
+					{ connected
+						? sprintf(
+								/* translators: %s: app name */
+								__( '%s is connected', 'viagent' ),
+								client.name
+							)
+						: sprintf(
+								/* translators: %s: app name */
+								__( 'Waiting for %s…', 'viagent' ),
+								client.name
+							) }
+				</h3>
+				<p className="viagent-muted">
+					{ connected
+						? __(
+								'It can now work on your site. Try asking:',
+								'viagent'
+							)
+						: __(
+								'Follow the steps and send the first message. This updates by itself.',
+								'viagent'
+							) }
+				</p>
+			</div>
+			{ connected && (
+				<>
+					<ul className="viagent-link__prompts">
+						{ EXAMPLE_PROMPTS.map( ( prompt ) => (
+							<li key={ prompt }>
+								<span>{ prompt }</span>
+								<CopyButton text={ prompt } variant="link" />
+							</li>
+						) ) }
+					</ul>
+					<div className="viagent-actions">
+						<Button variant="primary" onClick={ onDone }>
+							{ __( 'Done', 'viagent' ) }
+						</Button>
+						<Button variant="tertiary" onClick={ onAnother }>
+							{ __( 'Connect another', 'viagent' ) }
+						</Button>
+					</div>
+				</>
+			) }
+		</aside>
 	);
 }
 
@@ -664,122 +654,121 @@ function ConnectSteps( { client, connection, onDone, onAnother } ) {
 	}[ client.format ];
 
 	return (
-		<div className="viagent-connect-steps">
-			<Notice status="warning" isDismissible={ false }>
-				{ __(
-					'Your connection key is shown only once. It is already included below — copy it now if you need it elsewhere. Treat it like a password.',
-					'viagent'
-				) }
-			</Notice>
-
-			<CopyField
-				label={ __( 'Connection key', 'viagent' ) }
-				value={ connection.key }
-				secret
-			/>
-
-			{ client.needs && (
-				<Notice status="info" isDismissible={ false }>
-					{ client.needs }
-				</Notice>
-			) }
-
-			<Section
-				number={ 1 }
-				title={ sprintf(
-					/* translators: %s: app name */
-					__( 'Add your site to %s', 'viagent' ),
-					client.name
-				) }
-			>
-				{ link && (
-					<div className="viagent-deeplink">
-						<Button variant="primary" href={ link } icon={ check }>
-							{ sprintf(
-								/* translators: %s: app name */
-								__( 'Add to %s', 'viagent' ),
-								client.name
-							) }
-						</Button>
-						<span className="viagent-muted">
-							{ __(
-								'Opens the app and asks you to confirm.',
-								'viagent'
-							) }
-						</span>
-					</div>
-				) }
-
-				<ol className="viagent-instructions">
-					{ client.steps.map( ( step ) => (
-						<li key={ step }>{ step }</li>
-					) ) }
-				</ol>
-
-				<CodeBlock
-					code={ snippet }
-					caption={
-						client.file
-							? `${ formatLabel } · ${ client.file }`
-							: formatLabel
-					}
-				/>
-
-				<details className="viagent-details">
-					<summary>
-						{ __( 'Manual setup details', 'viagent' ) }
-					</summary>
-					<CopyField
-						label={ __(
-							'Server URL (Streamable HTTP)',
-							'viagent'
-						) }
-						value={ settings.endpoint }
-					/>
-					<CopyField
-						label={ __( 'Header', 'viagent' ) }
-						value={ `Authorization: Bearer ${ connection.key }` }
-					/>
-					<p className="viagent-muted">
-						{ __(
-							'If your server strips the Authorization header, send the key as “X-VIAGENT-Key” instead.',
-							'viagent'
-						) }
-					</p>
-					{ client.docs && (
-						<Button
-							variant="link"
-							href={ client.docs }
-							target="_blank"
-							icon={ external }
-							iconPosition="right"
-						>
-							{ sprintf(
-								/* translators: %s: app name */
-								__( '%s MCP documentation', 'viagent' ),
-								client.name
-							) }
-						</Button>
-					) }
-				</details>
-				{ settings.isLocal && bridge && (
-					<p className="viagent-muted">
-						{ __(
-							'Because this site runs on your computer, the configuration includes a line that lets the bridge accept its local security certificate. Live sites don’t need it.',
-							'viagent'
-						) }
-					</p>
-				) }
-				{ settings.isLocal && client.local_tip && (
+		<div className="viagent-split">
+			<div className="viagent-connect-steps">
+				{ client.needs && (
 					<Notice status="info" isDismissible={ false }>
-						{ client.local_tip }
+						{ client.needs }
 					</Notice>
 				) }
-			</Section>
 
-			<FinishSteps client={ client } start={ 2 } />
+				<Section
+					title={ sprintf(
+						/* translators: %s: app name */
+						__( 'Add your site to %s', 'viagent' ),
+						client.name
+					) }
+				>
+					{ link && (
+						<div className="viagent-deeplink">
+							<Button variant="primary" href={ link }>
+								{ sprintf(
+									/* translators: %s: app name */
+									__( 'Add to %s', 'viagent' ),
+									client.name
+								) }
+							</Button>
+							<span className="viagent-muted">
+								{ __(
+									'Opens the app and asks you to confirm.',
+									'viagent'
+								) }
+							</span>
+						</div>
+					) }
 
+					<ol className="viagent-instructions">
+						{ client.steps.map( ( step ) => (
+							<li key={ step }>{ step }</li>
+						) ) }
+					</ol>
+
+					<CodeBlock
+						code={ snippet }
+						caption={
+							client.file
+								? `${ formatLabel } · ${ client.file }`
+								: formatLabel
+						}
+					/>
+
+					<p className="viagent-once">
+						{ __(
+							'This includes your connection key, which is shown only once. Treat it like a password.',
+							'viagent'
+						) }
+					</p>
+
+					<details className="viagent-details">
+						<summary>
+							{ __( 'Manual setup details', 'viagent' ) }
+						</summary>
+						<CopyField
+							label={ __(
+								'Server URL (Streamable HTTP)',
+								'viagent'
+							) }
+							value={ settings.endpoint }
+						/>
+						<CopyField
+							label={ __( 'Connection key', 'viagent' ) }
+							value={ connection.key }
+						/>
+						<CopyField
+							label={ __( 'Header', 'viagent' ) }
+							value={ `Authorization: Bearer ${ connection.key }` }
+						/>
+						<p className="viagent-muted">
+							{ __(
+								'If your server strips the Authorization header, send the key as “X-VIAGENT-Key” instead.',
+								'viagent'
+							) }
+						</p>
+						{ client.docs && (
+							<Button
+								variant="link"
+								href={ client.docs }
+								target="_blank"
+								icon={ external }
+								iconPosition="right"
+							>
+								{ sprintf(
+									/* translators: %s: app name */
+									__( '%s MCP documentation', 'viagent' ),
+									client.name
+								) }
+							</Button>
+						) }
+					</details>
+					{ settings.isLocal && bridge && (
+						<p className="viagent-muted">
+							{ __(
+								'Because this site runs on your computer, the configuration includes a line that lets the bridge accept its local security certificate. Live sites don’t need it.',
+								'viagent'
+							) }
+						</p>
+					) }
+					{ settings.isLocal && client.local_tip && (
+						<Notice status="info" isDismissible={ false }>
+							{ client.local_tip }
+						</Notice>
+					) }
+				</Section>
+
+				<FinishSteps client={ client } />
+			</div>
 			<WaitForConnection
+				client={ client }
 				isConnected={ isConnected }
 				onDone={ onDone }
 				onAnother={ onAnother }
@@ -807,94 +796,98 @@ function OAuthSteps( { client, onBack, onDone, onAnother } ) {
 	);
 
 	return (
-		<div className="viagent-connect-steps">
-			{ settings.isLocal && (
-				<Notice status="warning" isDismissible={ false }>
-					{ sprintf(
-						/* translators: %s: app name */
-						__(
-							'This site runs on your computer, so %s (which runs in the cloud) cannot reach it. Publish the site or use a Studio preview or tunnel first — or connect an app on this computer instead, such as Claude Code, Claude Desktop or Cursor.',
-							'viagent'
-						),
-						client.name
-					) }
-				</Notice>
-			) }
-
-			<Section
-				number={ 1 }
-				title={ sprintf(
-					/* translators: %s: app name */
-					__( 'Add your site to %s', 'viagent' ),
-					client.name
-				) }
-			>
-				<CopyField
-					label={ __( 'Your connector URL', 'viagent' ) }
-					value={ settings.endpoint }
-				/>
-
-				<ol className="viagent-instructions">
-					{ client.steps.map( ( step ) => (
-						<li key={ step }>{ step }</li>
-					) ) }
-				</ol>
-
-				<p className="viagent-muted">
-					{ __(
-						'No key needed: you’ll sign in to WordPress and choose what the app may do. You can disconnect it any time.',
-						'viagent'
-					) }
-				</p>
-
-				{ client.needs && (
-					<Notice status="info" isDismissible={ false }>
-						{ client.needs }
-					</Notice>
-				) }
-				{ client.docs && (
-					<Button
-						variant="link"
-						href={ client.docs }
-						target="_blank"
-						icon={ external }
-						iconPosition="right"
-					>
+		<div className="viagent-split">
+			<div className="viagent-connect-steps">
+				{ settings.isLocal && (
+					<Notice status="warning" isDismissible={ false }>
 						{ sprintf(
 							/* translators: %s: app name */
-							__( '%s’s official setup guide', 'viagent' ),
+							__(
+								'This site runs on your computer, so %s (which runs in the cloud) cannot reach it. Publish the site or use a Studio preview or tunnel first — or connect an app on this computer instead, such as Claude Code, Claude Desktop or Cursor.',
+								'viagent'
+							),
 							client.name
 						) }
-					</Button>
+					</Notice>
 				) }
-			</Section>
 
-			<FinishSteps client={ client } start={ 2 } />
+				<Section
+					title={ sprintf(
+						/* translators: %s: app name */
+						__( 'Add your site to %s', 'viagent' ),
+						client.name
+					) }
+				>
+					<CopyField
+						label={ __( 'Your connector URL', 'viagent' ) }
+						value={ settings.endpoint }
+					/>
 
+					<ol className="viagent-instructions">
+						{ client.steps.map( ( step ) => (
+							<li key={ step }>{ step }</li>
+						) ) }
+					</ol>
+
+					<p className="viagent-muted">
+						{ __(
+							'No key needed: you’ll sign in to WordPress and choose what the app may do. You can disconnect it any time.',
+							'viagent'
+						) }
+					</p>
+
+					{ client.needs && (
+						<Notice status="info" isDismissible={ false }>
+							{ client.needs }
+						</Notice>
+					) }
+					{ client.docs && (
+						<Button
+							variant="link"
+							href={ client.docs }
+							target="_blank"
+							icon={ external }
+							iconPosition="right"
+						>
+							{ sprintf(
+								/* translators: %s: app name */
+								__( '%s’s official setup guide', 'viagent' ),
+								client.name
+							) }
+						</Button>
+					) }
+				</Section>
+
+				<FinishSteps client={ client } />
+
+				<div className="viagent-actions">
+					<Button
+						variant="tertiary"
+						icon={ arrowLeft }
+						onClick={ onBack }
+					>
+						{ __( 'Back', 'viagent' ) }
+					</Button>
+				</div>
+			</div>
 			<WaitForConnection
+				client={ client }
 				isConnected={ isConnected }
 				onDone={ onDone }
 				onAnother={ onAnother }
 			/>
-
-			<div className="viagent-actions">
-				<Button
-					variant="tertiary"
-					icon={ arrowLeft }
-					onClick={ onBack }
-				>
-					{ __( 'Back', 'viagent' ) }
-				</Button>
-			</div>
 		</div>
 	);
 }
 
-export default function Connect( { navigate } ) {
+export default function Connect( { navigate, helpSlug } ) {
 	const [ client, setClient ] = useState( null );
 	const [ connection, setConnection ] = useState( null );
 	const [ statuses, setStatuses ] = useState( {} );
-	const [ helpFor, setHelpFor ] = useState( null );
+	const [ helpFor, setHelpFor ] = useState(
+		() =>
+			settings.clients.find( ( item ) => item.slug === helpSlug ) || null
+	);
 
 	useEffect( () => {
 		if ( ! client ) {
@@ -915,6 +908,13 @@ export default function Connect( { navigate } ) {
 		setConnection( null );
 	};
 
+	const labels = [
+		__( 'Choose your app', 'viagent' ),
+		// Apps that sign in ask for permissions on the WordPress sign-in screen.
+		! isOAuth && __( 'Choose what it can do', 'viagent' ),
+		__( 'Connect', 'viagent' ),
+	].filter( Boolean );
+
 	const titles = {
 		1: __( 'Which AI app do you want to connect?', 'viagent' ),
 		2: sprintf(
@@ -931,46 +931,50 @@ export default function Connect( { navigate } ) {
 
 	return (
 		<div className="viagent-connect">
-			<Steps step={ step } />
-			<Card>
-				<CardBody className="viagent-connect__body">
-					<div className="viagent-connect__title">
-						{ client && <ClientMark client={ client } /> }
-						<h2>{ titles[ step ] }</h2>
-					</div>
+			<Steps
+				labels={ labels }
+				current={ step === 3 ? labels.length - 1 : step - 1 }
+				onStart={ connection ? null : reset }
+			/>
+			<h2>{ titles[ step ] }</h2>
 
-					{ step === 1 && (
-						<ChooseClient
-							onSelect={ setClient }
-							statuses={ statuses }
-							onHelp={ setHelpFor }
-						/>
-					) }
-					{ step === 2 && (
-						<ChooseAccess
-							client={ client }
-							onBack={ reset }
-							onCreated={ setConnection }
-						/>
-					) }
-					{ step === 3 && isOAuth && (
-						<OAuthSteps
-							client={ client }
-							onBack={ reset }
-							onDone={ () => navigate( 'connections' ) }
-							onAnother={ reset }
-						/>
-					) }
-					{ step === 3 && ! isOAuth && (
-						<ConnectSteps
-							client={ client }
-							connection={ connection }
-							onDone={ () => navigate( 'connections' ) }
-							onAnother={ reset }
-						/>
-					) }
-				</CardBody>
-			</Card>
+			{ step === 1 && (
+				<ChooseClient
+					onSelect={ ( item ) => {
+						setClient( item );
+						window.scrollTo( 0, 0 );
+					} }
+					statuses={ statuses }
+					onHelp={ setHelpFor }
+				/>
+			) }
+			{ step === 2 && (
+				<ChooseAccess
+					client={ client }
+					onBack={ reset }
+					onCreated={ ( created ) => {
+						setConnection( created );
+						window.scrollTo( 0, 0 );
+					} }
+				/>
+			) }
+			{ step === 3 && isOAuth && (
+				<OAuthSteps
+					client={ client }
+					onBack={ reset }
+					onDone={ () => navigate( 'overview' ) }
+					onAnother={ reset }
+				/>
+			) }
+			{ step === 3 && ! isOAuth && (
+				<ConnectSteps
+					client={ client }
+					connection={ connection }
+					onDone={ () => navigate( 'overview' ) }
+					onAnother={ reset }
+				/>
+			) }
+
 			{ helpFor && (
 				<HelpModal
 					client={ helpFor }

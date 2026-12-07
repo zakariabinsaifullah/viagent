@@ -1,11 +1,18 @@
 /**
  * Viagent admin app.
  */
-import { Button } from '@wordpress/components';
-import { createRoot, useEffect, useState } from '@wordpress/element';
+import { Notice, Snackbar } from '@wordpress/components';
+import {
+	createRoot,
+	useCallback,
+	useEffect,
+	useState,
+} from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 import { api } from './api';
+import Bar from './bar';
+import { ToastContext } from './components';
 import Activity from './screens/activity';
 import Connect from './screens/connect';
 import Connections from './screens/connections';
@@ -14,132 +21,149 @@ import Settings from './screens/settings';
 import Tools from './screens/tools';
 import './admin.scss';
 
-const settings = window.viagentSettings;
-
 const TABS = [
 	{ id: 'overview', label: __( 'Overview', 'viagent' ) },
-	{ id: 'connect', label: __( 'Connect an app', 'viagent' ) },
 	{ id: 'connections', label: __( 'Connections', 'viagent' ) },
-	{ id: 'tools', label: __( 'Tools', 'viagent' ) },
 	{ id: 'activity', label: __( 'Activity', 'viagent' ) },
+	{ id: 'tools', label: __( 'Tools', 'viagent' ) },
 	{ id: 'settings', label: __( 'Settings', 'viagent' ) },
 ];
 
-function currentTab() {
+// The connect wizard has its own button instead of a tab.
+const SCREENS = [ 'connect', ...TABS.map( ( tab ) => tab.id ) ];
+
+function currentScreen() {
 	const id = window.location.hash.replace( /^#\/?/, '' );
-	return TABS.some( ( tab ) => tab.id === id ) ? id : null;
+	return SCREENS.includes( id ) ? id : null;
 }
 
 function App() {
-	const [ tab, setTab ] = useState( currentTab() );
+	const [ screen, setScreen ] = useState( currentScreen() );
+	const [ target, setTarget ] = useState( null );
 	const [ state, setState ] = useState( null );
+	const [ error, setError ] = useState( null );
+	const [ message, setMessage ] = useState( null );
+
+	const toast = useCallback(
+		( text, action ) => setMessage( { id: Date.now(), text, action } ),
+		[]
+	);
 
 	useEffect( () => {
-		const onHash = () => setTab( currentTab() );
+		const onHash = () => setScreen( currentScreen() );
 		window.addEventListener( 'hashchange', onHash );
 		return () => window.removeEventListener( 'hashchange', onHash );
 	}, [] );
 
 	useEffect( () => {
-		api.getState().then( ( result ) => {
-			setState( result );
-			// First visit: send new users straight to the wizard.
-			setTab(
-				( current ) =>
-					current || ( result.connections ? 'overview' : 'connect' )
-			);
-		} );
-	}, [ tab ] );
+		api.getState()
+			.then( ( result ) => {
+				setState( result );
+				setError( null );
+				// First visit: send new users straight to the wizard.
+				setScreen(
+					( current ) =>
+						current ||
+						( result.connections ? 'overview' : 'connect' )
+				);
+			} )
+			.catch( ( e ) => setError( e.message ) );
+	}, [ screen ] );
 
-	const navigate = ( id ) => {
+	// `item` is what to open there: a connection key, or an app slug in the wizard.
+	const navigate = ( id, item = null ) => {
+		setTarget( item );
 		window.location.hash = `/${ id }`;
 		window.scrollTo( 0, 0 );
 	};
 
-	const resume = async () =>
-		setState( await api.updateSettings( { paused: false } ) );
+	const setPaused = async ( paused ) => {
+		setState( ( current ) => ( { ...current, paused } ) );
+		try {
+			setState( await api.updateSettings( { paused } ) );
+			toast(
+				paused
+					? __(
+							'AI access paused. No app can reach your site.',
+							'viagent'
+						)
+					: __( 'AI access is on.', 'viagent' ),
+				paused && {
+					label: __( 'Resume', 'viagent' ),
+					onClick: () => setPaused( false ),
+				}
+			);
+		} catch ( e ) {
+			setState( ( current ) => ( { ...current, paused: ! paused } ) );
+			toast( e.message );
+		}
+	};
+	const togglePaused = () => setPaused( ! state.paused );
 
 	return (
-		<div className="viagent-app">
-			<header className="viagent-header">
-				<span className="viagent-header__logo" aria-hidden="true">
-					<svg
-						viewBox="0 0 24 24"
-						width="22"
-						height="22"
-						fill="currentColor"
-					>
-						<path d="M12 2l1.8 4.7L18.5 8.5l-4.7 1.8L12 15l-1.8-4.7L5.5 8.5l4.7-1.8zM18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9zM6 15l.7 1.8L8.5 17.5l-1.8.7L6 20l-.7-1.8-1.8-.7 1.8-.7z" />
-					</svg>
-				</span>
-				<div className="viagent-header__title">
-					<h1>{ __( 'Viagent', 'viagent' ) }</h1>
-					<p>
-						{ __(
-							'Let AI apps like Claude, ChatGPT and Cursor work on',
-							'viagent'
-						) }{ ' ' }
-						<strong>{ settings.siteName }</strong>
-					</p>
-				</div>
-				{ state && tab !== 'overview' && (
-					<div
-						className={ `viagent-status ${ state.paused ? 'is-paused' : 'is-active' }` }
-					>
-						<span className="viagent-status__dot" />
-						{ state.paused
-							? __( 'AI access paused', 'viagent' )
-							: __( 'AI access on', 'viagent' ) }
-						{ state.paused && (
-							<Button variant="link" onClick={ resume }>
-								{ __( 'Resume', 'viagent' ) }
-							</Button>
-						) }
-					</div>
+		<ToastContext.Provider value={ toast }>
+			<Bar
+				tabs={ TABS.map( ( tab ) => ( {
+					...tab,
+					count: tab.id === 'connections' ? state?.connections : 0,
+				} ) ) }
+				screen={ screen }
+				state={ state }
+				onSelect={ () => setTarget( null ) }
+				navigate={ navigate }
+				onTogglePaused={ togglePaused }
+			/>
+
+			<main className="viagent-app">
+				{ error && (
+					<Notice status="error" isDismissible={ false }>
+						{ error }
+					</Notice>
 				) }
-			</header>
-
-			<nav
-				className="viagent-nav"
-				aria-label={ __( 'Viagent sections', 'viagent' ) }
-			>
-				{ TABS.map( ( item ) => (
-					<a
-						key={ item.id }
-						href={ `#/${ item.id }` }
-						className={ item.id === tab ? 'is-active' : '' }
-						aria-current={ item.id === tab ? 'page' : undefined }
-					>
-						{ item.label }
-						{ item.id === 'connections' &&
-							state?.connections > 0 && (
-								<span className="viagent-nav__count">
-									{ state.connections }
-								</span>
-							) }
-					</a>
-				) ) }
-			</nav>
-
-			<main className="viagent-main">
-				{ tab === 'overview' && (
+				{ screen === 'overview' && (
 					<Overview
 						state={ state }
 						navigate={ navigate }
-						onStateChange={ setState }
+						onTogglePaused={ togglePaused }
 					/>
 				) }
-				{ tab === 'connect' && <Connect navigate={ navigate } /> }
-				{ tab === 'connections' && (
-					<Connections navigate={ navigate } />
+				{ screen === 'connect' && (
+					<Connect navigate={ navigate } helpSlug={ target } />
 				) }
-				{ tab === 'tools' && <Tools /> }
-				{ tab === 'activity' && <Activity /> }
-				{ tab === 'settings' && (
-					<Settings state={ state } onStateChange={ setState } />
+				{ screen === 'connections' && (
+					<Connections
+						navigate={ navigate }
+						openKey={ target }
+						onChange={ () => api.getState().then( setState ) }
+					/>
+				) }
+				{ screen === 'tools' && <Tools /> }
+				{ screen === 'activity' && <Activity /> }
+				{ screen === 'settings' && (
+					<Settings
+						state={ state }
+						onStateChange={ setState }
+						onTogglePaused={ togglePaused }
+					/>
 				) }
 			</main>
-		</div>
+
+			<div className="viagent-toast">
+				{ message && (
+					<Snackbar
+						key={ message.id }
+						actions={ message.action ? [ message.action ] : [] }
+						onRemove={ () =>
+							setMessage( ( current ) =>
+								current?.id === message.id ? null : current
+							)
+						}
+					>
+						{ message.text }
+					</Snackbar>
+				) }
+			</div>
+		</ToastContext.Provider>
 	);
 }
 

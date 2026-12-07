@@ -2,30 +2,34 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Viagent 1.0.3\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/viagent\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-10T09:05:55+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-07T11:16:15+00:00\n"
+"Project-Id-Version: Viagent – MCP Server & AI Agent Connector 1.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/viagent\n"
 "X-Domain: viagent\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#. Author of the plugin
-#: viagent.php
-#: includes/admin/class-admin.php:56
-#: includes/admin/class-admin.php:57
-#: src/admin/index.js:76
-msgid "Viagent"
+#: viagent.php:3
+msgid "Viagent – MCP Server & AI Agent Connector"
 msgstr ""
 
 #. Description of the plugin
-#: viagent.php
+#: viagent.php:4
 msgid "Connect your WordPress site to AI agents like Claude, ChatGPT, Cursor, Codex and more using the Model Context Protocol (MCP) — in a few clicks."
+msgstr ""
+
+#. Author of the plugin
+#: viagent.php:8
+#: includes/admin/class-admin.php:56
+#: includes/admin/class-admin.php:57
+#: src/admin/bar.js:121
+msgid "Viagent"
 msgstr ""
 
 #: includes/abilities/class-abilities.php:24
@@ -586,7 +590,7 @@ msgstr ""
 #: includes/admin/class-admin-api.php:339
 #: includes/auth/class-authenticator.php:146
 #: includes/auth/oauth/class-oauth.php:193
-#: src/admin/components.js:165
+#: src/admin/components.js:333
 msgid "AI app"
 msgstr ""
 
@@ -785,12 +789,12 @@ msgid "Order #%s"
 msgstr ""
 
 #: includes/admin/class-admin.php:68
-#: src/admin/screens/overview.js:131
+#: src/admin/components.js:222
 msgid "Loading…"
 msgstr ""
 
 #: includes/admin/class-admin.php:168
-#: src/admin/index.js:91
+#: src/admin/components.js:205
 msgid "AI access paused"
 msgstr ""
 
@@ -799,12 +803,13 @@ msgid "AI apps cannot connect. Click to resume."
 msgstr ""
 
 #: includes/admin/class-admin.php:182
-#: src/admin/index.js:25
-#: src/admin/screens/settings.js:215
+#: src/admin/index.js:29
+#: src/admin/screens/settings.js:247
 msgid "Settings"
 msgstr ""
 
 #: includes/admin/class-health.php:96
+#: src/admin/screens/overview.js:98
 msgid "AI access is paused"
 msgstr ""
 
@@ -938,8 +943,7 @@ msgid "The app works on your content as you, with at most Editor-level access, e
 msgstr ""
 
 #: includes/auth/oauth/class-authorize.php:261
-#: src/admin/screens/activity.js:348
-#: src/admin/screens/connections.js:224
+#: src/admin/dialog.js:88
 msgid "Cancel"
 msgstr ""
 
@@ -953,7 +957,7 @@ msgstr ""
 
 #: includes/auth/oauth/class-oauth.php:552
 #: includes/security/class-policy.php:282
-#: src/admin/screens/connect.js:40
+#: src/admin/screens/connect.js:39
 msgid "Read only"
 msgstr ""
 
@@ -979,12 +983,11 @@ msgstr ""
 
 #: includes/auth/oauth/class-oauth.php:576
 #: includes/security/class-policy.php:284
-#: src/admin/screens/connect.js:59
+#: src/admin/screens/connect.js:55
 msgid "Store manager"
 msgstr ""
 
 #: includes/auth/oauth/class-oauth.php:577
-#: src/admin/screens/connect.js:60
 msgid "Everything above plus WooCommerce orders, coupons and store reports."
 msgstr ""
 
@@ -1606,101 +1609,101 @@ msgstr ""
 msgid "External products only: where to buy."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:511
+#: includes/integrations/class-woocommerce.php:512
 msgid "No product found with that ID."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:615
+#: includes/integrations/class-woocommerce.php:616
 msgid "You are not allowed to publish products. Save it as \"pending\" instead."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:626
+#: includes/integrations/class-woocommerce.php:627
 msgid "Another product already uses that SKU."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:678
+#: includes/integrations/class-woocommerce.php:679
 msgid "The product could not be saved."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:765
+#: includes/integrations/class-woocommerce.php:766
 msgid "This product is already in the trash."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:814
+#: includes/integrations/class-woocommerce.php:815
 msgid "No order found with that ID."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:990
+#: includes/integrations/class-woocommerce.php:992
 msgid "A coupon with that code already exists."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1050
+#: includes/integrations/class-woocommerce.php:1052
 msgid "The product no longer exists or you cannot edit it."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1063
+#: includes/integrations/class-woocommerce.php:1065
 msgid "The order no longer exists or you cannot edit it."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1065
+#: includes/integrations/class-woocommerce.php:1067
 msgid "Status restored from Viagent activity."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1082
+#: includes/integrations/class-woocommerce.php:1084
 msgid "The product’s previous prices, stock and details will be restored."
 msgstr ""
 
 #. translators: %s: order status
-#: includes/integrations/class-woocommerce.php:1085
+#: includes/integrations/class-woocommerce.php:1087
 #, php-format
 msgid "The order will go back to “%s”. The customer may get an email."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1100
+#: includes/integrations/class-woocommerce.php:1102
 msgid "See sales, orders and stock at a glance."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1101
+#: includes/integrations/class-woocommerce.php:1103
 msgid "Browse store products with prices and stock."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1102
+#: includes/integrations/class-woocommerce.php:1104
 msgid "Read one product in full."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1103
+#: includes/integrations/class-woocommerce.php:1105
 msgid "Add new products."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1104
+#: includes/integrations/class-woocommerce.php:1106
 msgid "Change product prices, stock and details."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1105
+#: includes/integrations/class-woocommerce.php:1107
 msgid "Move products to the trash."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1106
+#: includes/integrations/class-woocommerce.php:1108
 msgid "Browse orders."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1107
+#: includes/integrations/class-woocommerce.php:1109
 msgid "Read one order with its items and customer."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1108
+#: includes/integrations/class-woocommerce.php:1110
 msgid "Mark orders as completed, on hold, cancelled…"
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1109
+#: includes/integrations/class-woocommerce.php:1111
 msgid "Add notes to orders, optionally emailed to the customer."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1110
+#: includes/integrations/class-woocommerce.php:1112
 msgid "Browse discount coupons."
 msgstr ""
 
-#: includes/integrations/class-woocommerce.php:1111
+#: includes/integrations/class-woocommerce.php:1113
 msgid "Create discount coupons."
 msgstr ""
 
@@ -1862,7 +1865,8 @@ msgid "Product name, price and any details or image URL."
 msgstr ""
 
 #: includes/security/class-policy.php:283
-msgid "Content editor"
+#: src/admin/screens/connect.js:47
+msgid "Write content"
 msgstr ""
 
 #: includes/security/class-policy.php:351
@@ -1883,470 +1887,714 @@ msgstr ""
 msgid "Viagent needs WordPress 6.9 or newer. Please update WordPress to connect your site to AI agents."
 msgstr ""
 
-#: src/admin/components.js:48
-msgid "Copy"
-msgstr ""
-
-#: src/admin/components.js:63
-msgid "Copied"
-msgstr ""
-
-#: src/admin/index.js:20
-msgid "Overview"
-msgstr ""
-
-#: src/admin/index.js:21
-#: src/admin/screens/connections.js:81
-#: src/admin/screens/overview.js:155
-msgid "Connect an app"
-msgstr ""
-
-#: src/admin/index.js:22
-#: src/admin/screens/connections.js:88
-msgid "Connections"
-msgstr ""
-
-#: src/admin/index.js:23
-msgid "Tools"
-msgstr ""
-
-#: src/admin/index.js:24
-#: src/admin/screens/activity.js:64
-msgid "Activity"
-msgstr ""
-
-#: src/admin/index.js:78
-msgid "Let AI apps like Claude, ChatGPT and Cursor work on"
-msgstr ""
-
-#: src/admin/index.js:92
-#: src/admin/screens/overview.js:128
-msgid "AI access on"
-msgstr ""
-
-#: src/admin/index.js:95
-#: src/admin/screens/overview.js:58
-msgid "Resume"
-msgstr ""
-
-#: src/admin/index.js:104
+#: src/admin/bar.js:73
 msgid "Viagent sections"
 msgstr ""
 
-#: src/admin/screens/activity.js:49
-msgid "The change was undone."
+#: src/admin/bar.js:143
+msgid "Exit setup"
 msgstr ""
 
-#: src/admin/screens/activity.js:65
-msgid "Everything AI apps did on your site. Undo content changes with one click. Entries are kept for 90 days."
+#: src/admin/bar.js:152
+msgid "Connect an app"
 msgstr ""
 
-#: src/admin/screens/activity.js:73
-#: src/admin/screens/tools.js:267
-msgid "Show"
-msgstr ""
-
-#: src/admin/screens/activity.js:78
-msgid "Changes only"
-msgstr ""
-
-#: src/admin/screens/activity.js:82
-msgid "All activity"
-msgstr ""
-
-#: src/admin/screens/activity.js:86
-msgid "Errors only"
-msgstr ""
-
-#: src/admin/screens/activity.js:111
-msgid "Nothing here yet"
-msgstr ""
-
-#: src/admin/screens/activity.js:113
-msgid "When an AI app reads or changes something on your site, it shows up here."
-msgstr ""
-
-#: src/admin/screens/activity.js:126
-#: src/admin/screens/activity.js:143
-msgid "When"
-msgstr ""
-
-#: src/admin/screens/activity.js:127
-#: src/admin/screens/activity.js:155
-msgid "App"
-msgstr ""
-
-#: src/admin/screens/activity.js:128
-#: src/admin/screens/activity.js:175
-msgid "Action"
-msgstr ""
-
-#: src/admin/screens/activity.js:129
-#: src/admin/screens/activity.js:206
-msgid "Item"
-msgstr ""
-
-#: src/admin/screens/activity.js:130
-#: src/admin/screens/activity.js:225
-msgid "Result"
-msgstr ""
-
-#: src/admin/screens/activity.js:133
-msgid "Actions"
-msgstr ""
-
-#. translators: %s: program name, e.g. curl
-#: src/admin/screens/activity.js:165
-#: src/admin/screens/overview.js:304
+#. translators: %s: app name
+#: src/admin/changes.js:32
 #, js-format
-msgid "via %s"
+msgid "Created by %s"
 msgstr ""
 
-#: src/admin/screens/activity.js:232
-#: src/admin/screens/connect.js:632
-msgid "Done"
+#. translators: %s: app name
+#: src/admin/changes.js:39
+#, js-format
+msgid "Categories or tags changed by %s"
 msgstr ""
 
-#: src/admin/screens/activity.js:236
-#: src/admin/screens/overview.js:313
+#. translators: %s: app name
+#: src/admin/changes.js:46
+#, js-format
+msgid "Updated by %s"
+msgstr ""
+
+#. translators: %s: app name
+#: src/admin/changes.js:53
+#, js-format
+msgid "Deleted by %s"
+msgstr ""
+
+#. translators: %s: app name
+#: src/admin/changes.js:60
+#, js-format
+msgid "Restored by %s"
+msgstr ""
+
+#. translators: %s: app name
+#: src/admin/changes.js:67
+#, js-format
+msgid "Uploaded by %s"
+msgstr ""
+
+#. translators: %s: app name
+#: src/admin/changes.js:75
+#, js-format
+msgid "Read by %s"
+msgstr ""
+
+#. translators: 1: connection name, 2: program name, e.g. curl
+#: src/admin/changes.js:113
+#, js-format
+msgid "%1$s via %2$s"
+msgstr ""
+
+#. translators: %s: app name
+#: src/admin/changes.js:123
+#, js-format
+msgid "by %s"
+msgstr ""
+
+#. translators: 1: action, e.g. "Update post", 2: app name
+#: src/admin/changes.js:131
+#, js-format
+msgid "%1$s, requested by %2$s"
+msgstr ""
+
+#: src/admin/changes.js:173
 msgid "Failed"
 msgstr ""
 
-#: src/admin/screens/activity.js:244
-#: src/admin/screens/overview.js:317
+#: src/admin/changes.js:175
 msgid "Undone"
 msgstr ""
 
-#: src/admin/screens/activity.js:261
+#: src/admin/changes.js:192
 msgid "Undo"
 msgstr ""
 
-#. translators: 1: tool name, 2: duration in ms
-#: src/admin/screens/activity.js:284
-#, js-format
-msgid "Tool %1$s · %2$d ms"
+#: src/admin/changes.js:215
+msgid "Undo this change?"
 msgstr ""
 
-#: src/admin/screens/activity.js:309
+#: src/admin/changes.js:216
+msgid "Undo change"
+msgstr ""
+
+#: src/admin/changes.js:220
+msgid "The change was undone."
+msgstr ""
+
+#: src/admin/components.js:57
+msgid "Copy"
+msgstr ""
+
+#: src/admin/components.js:74
+msgid "Copied"
+msgstr ""
+
+#: src/admin/components.js:206
+msgid "AI access on"
+msgstr ""
+
+#: src/admin/components.js:244
+msgid "Read posts, pages, media and comments"
+msgstr ""
+
+#: src/admin/components.js:248
+msgid "Write drafts and upload images"
+msgstr ""
+
+#: src/admin/components.js:252
+msgid "Publish, edit live pages and delete"
+msgstr ""
+
+#: src/admin/components.js:256
+msgid "Reply to and moderate comments"
+msgstr ""
+
+#: src/admin/components.js:263
+msgid "See orders and sales reports"
+msgstr ""
+
+#: src/admin/components.js:267
+msgid "Update orders and create coupons"
+msgstr ""
+
+#: src/admin/components.js:273
+msgid "Manage plugins, themes, users or settings"
+msgstr ""
+
+#: src/admin/components.js:294
+msgid "Can:"
+msgstr ""
+
+#: src/admin/components.js:295
+msgid "Can’t:"
+msgstr ""
+
+#: src/admin/components.js:312
+msgid "Can only read"
+msgstr ""
+
+#: src/admin/components.js:316
+msgid "Writes drafts, sees orders"
+msgstr ""
+
+#: src/admin/components.js:317
+msgid "Publishes and manages orders"
+msgstr ""
+
+#: src/admin/components.js:320
+msgid "Writes drafts"
+msgstr ""
+
+#: src/admin/components.js:321
+msgid "Writes and publishes"
+msgstr ""
+
+#: src/admin/hire.js:24
+msgid "A custom plugin"
+msgstr ""
+
+#: src/admin/hire.js:25
+msgid "a custom plugin"
+msgstr ""
+
+#: src/admin/hire.js:26
+msgid "It should let me:"
+msgstr ""
+
+#: src/admin/hire.js:30
+msgid "Blocks or a theme"
+msgstr ""
+
+#: src/admin/hire.js:31
+msgid "custom blocks or a block theme"
+msgstr ""
+
+#: src/admin/hire.js:32
+msgid "The design or an example I like:"
+msgstr ""
+
+#: src/admin/hire.js:37
+msgid "My online store"
+msgstr ""
+
+#: src/admin/hire.js:38
+msgid "my online store"
+msgstr ""
+
+#: src/admin/hire.js:39
+msgid "What I want to add or fix:"
+msgstr ""
+
+#: src/admin/hire.js:43
+msgid "A faster site"
+msgstr ""
+
+#: src/admin/hire.js:44
+msgid "making my site faster"
+msgstr ""
+
+#: src/admin/hire.js:45
+msgid "The slowest pages are:"
+msgstr ""
+
+#: src/admin/hire.js:50
+msgid "Ongoing care"
+msgstr ""
+
+#: src/admin/hire.js:51
+msgid "looking after my site every month"
+msgstr ""
+
+#: src/admin/hire.js:52
+msgid "What I’d like taken care of:"
+msgstr ""
+
+#: src/admin/hire.js:57
+msgid "A web or mobile app"
+msgstr ""
+
+#: src/admin/hire.js:58
+msgid "a web or mobile app"
+msgstr ""
+
+#: src/admin/hire.js:59
+msgid "The idea in one sentence:"
+msgstr ""
+
+#: src/admin/hire.js:65
+msgid "Hi Zakaria,"
+msgstr ""
+
+#. translators: 1: site name, 2: what they need, e.g. "a custom plugin"
+#: src/admin/hire.js:68
+#, js-format
+msgid "I run %1$s and need help with %2$s."
+msgstr ""
+
+#: src/admin/hire.js:86
+msgid "Message copied. Paste it into the contact form."
+msgstr ""
+
+#: src/admin/hire.js:94
+msgid "Need something built?"
+msgstr ""
+
+#: src/admin/hire.js:97
+msgid "I’m Zakaria, the developer of Viagent. I’ve built 750+ websites, plus plugins and apps, since 2017. What do you need?"
+msgstr ""
+
+#: src/admin/hire.js:104
+msgid "What do you need?"
+msgstr ""
+
+#: src/admin/hire.js:120
+msgid "See my work at devzakaria.com"
+msgstr ""
+
+#: src/admin/hire.js:122
+#: src/admin/line.js:217
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: src/admin/hire.js:130
+msgid "Your message"
+msgstr ""
+
+#: src/admin/hire.js:137
+msgid "Start over"
+msgstr ""
+
+#: src/admin/hire.js:158
+msgid "Copy and open contact form"
+msgstr ""
+
+#: src/admin/hire.js:167
+msgid "Book a 20-minute call"
+msgstr ""
+
+#: src/admin/index.js:25
+msgid "Overview"
+msgstr ""
+
+#: src/admin/index.js:26
+#: src/admin/screens/connections.js:170
+msgid "Connections"
+msgstr ""
+
+#: src/admin/index.js:27
+#: src/admin/screens/activity.js:147
+msgid "Activity"
+msgstr ""
+
+#: src/admin/index.js:28
+msgid "Tools"
+msgstr ""
+
+#: src/admin/index.js:86
+msgid "AI access paused. No app can reach your site."
+msgstr ""
+
+#: src/admin/index.js:90
+msgid "AI access is on."
+msgstr ""
+
+#: src/admin/index.js:92
+msgid "Resume"
+msgstr ""
+
+#: src/admin/line.js:46
+#: src/admin/screens/connect.js:133
+#: src/admin/screens/connections.js:55
+msgid "Not connected yet"
+msgstr ""
+
+#: src/admin/line.js:49
+msgid "Working now"
+msgstr ""
+
+#. translators: %d: number of further connections
+#: src/admin/line.js:125
+#, js-format
+msgid "%d more connection"
+msgid_plural "%d more connections"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/admin/line.js:146
+msgid "Connect another app"
+msgstr ""
+
+#: src/admin/line.js:147
+msgid "Connect your first app"
+msgstr ""
+
+#: src/admin/screens/activity.js:17
+msgid "Changes"
+msgstr ""
+
+#: src/admin/screens/activity.js:18
+msgid "Everything"
+msgstr ""
+
+#: src/admin/screens/activity.js:19
+msgid "Errors"
+msgstr ""
+
+#: src/admin/screens/activity.js:31
+msgid "Yesterday"
+msgstr ""
+
+#: src/admin/screens/activity.js:32
+msgid "Today"
+msgstr ""
+
+#. translators: 1: tool name, 2: program name, 3: duration in ms
+#: src/admin/screens/activity.js:76
+#, js-format
+msgid "Tool %1$s, called by %2$s, took %3$d ms"
+msgstr ""
+
+#. translators: 1: tool name, 2: duration in ms
+#: src/admin/screens/activity.js:86
+#, js-format
+msgid "Tool %1$s, took %2$d ms"
+msgstr ""
+
+#: src/admin/screens/activity.js:97
+msgid "No errors. Everything AI apps tried worked."
+msgstr ""
+
+#: src/admin/screens/activity.js:100
+msgid "When an AI app changes something on your site, it shows up here."
+msgstr ""
+
+#: src/admin/screens/activity.js:104
+msgid "When an AI app reads or changes something on your site, it shows up here."
+msgstr ""
+
+#: src/admin/screens/activity.js:148
+msgid "Everything AI apps did on your site in the last 90 days. You can undo most content changes."
+msgstr ""
+
+#: src/admin/screens/activity.js:154
+#: src/admin/screens/tools.js:251
+msgid "Show"
+msgstr ""
+
+#: src/admin/screens/activity.js:202
+msgid "Details"
+msgstr ""
+
+#: src/admin/screens/activity.js:231
 msgid "Newer"
 msgstr ""
 
 #. translators: 1: page, 2: total pages
-#: src/admin/screens/activity.js:314
+#: src/admin/screens/activity.js:236
 #, js-format
 msgid "Page %1$d of %2$d"
 msgstr ""
 
-#: src/admin/screens/activity.js:324
+#: src/admin/screens/activity.js:247
 msgid "Older"
 msgstr ""
 
-#: src/admin/screens/activity.js:331
-msgid "Undo this change?"
-msgstr ""
-
-#: src/admin/screens/activity.js:356
-msgid "Undo change"
-msgstr ""
-
-#: src/admin/screens/connect.js:31
+#: src/admin/screens/connect.js:30
 msgid "Chat apps"
 msgstr ""
 
-#: src/admin/screens/connect.js:32
+#: src/admin/screens/connect.js:31
 msgid "Code editors"
 msgstr ""
 
-#: src/admin/screens/connect.js:33
+#: src/admin/screens/connect.js:32
 msgid "Terminal agents"
 msgstr ""
 
-#: src/admin/screens/connect.js:34
+#: src/admin/screens/connect.js:33
 msgid "Something else"
 msgstr ""
 
-#: src/admin/screens/connect.js:41
-msgid "Can look at your posts, pages, media and comments. Cannot change anything."
+#: src/admin/screens/connect.js:40
+msgid "For questions, like “Summarize my latest posts”."
 msgstr ""
 
-#: src/admin/screens/connect.js:45
-msgid "“Summarize my latest posts”"
+#: src/admin/screens/connect.js:48
+msgid "For writing, like “Draft a blog post about our spring sale”. Right for most people."
 msgstr ""
 
-#: src/admin/screens/connect.js:49
-msgid "Write content"
+#: src/admin/screens/connect.js:56
+msgid "For your shop too, like “Which orders still need to be shipped?”"
 msgstr ""
 
-#: src/admin/screens/connect.js:50
-msgid "Can write and edit posts and pages, upload images, and manage categories and comments."
-msgstr ""
-
-#: src/admin/screens/connect.js:54
-msgid "“Draft a blog post about our spring sale”"
-msgstr ""
-
-#: src/admin/screens/connect.js:64
-msgid "“Which orders still need to be shipped?”"
-msgstr ""
-
-#: src/admin/screens/connect.js:70
+#: src/admin/screens/connect.js:65
 msgid "What is my WordPress site about? Give me a quick overview."
 msgstr ""
 
-#: src/admin/screens/connect.js:74
+#: src/admin/screens/connect.js:69
 msgid "Write a 600-word blog post about why our customers love us and save it as a draft."
 msgstr ""
 
-#: src/admin/screens/connect.js:78
+#: src/admin/screens/connect.js:73
 msgid "Find my posts that have no featured image."
 msgstr ""
 
-#: src/admin/screens/connect.js:90
-msgid "Choose your AI app"
-msgstr ""
-
-#: src/admin/screens/connect.js:91
-msgid "Choose what it can do"
-msgstr ""
-
-#: src/admin/screens/connect.js:92
-msgid "Connect"
-msgstr ""
-
-#: src/admin/screens/connect.js:134
+#: src/admin/screens/connect.js:130
 msgid "Connected"
 msgstr ""
 
-#: src/admin/screens/connect.js:138
-msgid "Set up · not connected yet"
+#: src/admin/screens/connect.js:136
+msgid "Coming soon"
 msgstr ""
 
-#: src/admin/screens/connect.js:158
+#: src/admin/screens/connect.js:138
+msgid "One click"
+msgstr ""
+
+#: src/admin/screens/connect.js:169
+#: src/admin/screens/connections.js:126
+#: src/admin/screens/overview.js:215
 msgid "Show me how to finish"
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:166
+#: src/admin/screens/connect.js:177
 #, js-format
 msgid "%s is set up but hasn’t connected to your site yet."
 msgstr ""
 
-#: src/admin/screens/connect.js:193
-msgid "Coming soon"
-msgstr ""
-
-#: src/admin/screens/connect.js:199
-msgid "Sign in"
-msgstr ""
-
-#: src/admin/screens/connect.js:205
-msgid "One-click"
+#: src/admin/screens/connect.js:189
+#: src/admin/screens/connect.js:190
+msgid "Find your app"
 msgstr ""
 
 #. translators: %s: site name
-#: src/admin/screens/connect.js:266
+#: src/admin/screens/connect.js:250
 #, js-format
 msgid "my “%s” connector"
 msgstr ""
 
 #. translators: %s: server name
-#: src/admin/screens/connect.js:271
+#: src/admin/screens/connect.js:255
 #, js-format
 msgid "the “%s” tools"
 msgstr ""
 
 #. translators: %s: connector or tools name
-#: src/admin/screens/connect.js:276
+#: src/admin/screens/connect.js:260
 #, js-format
 msgid "Use %s to look at my WordPress site and give me a short overview: the site name, how many posts and pages it has, and which theme it uses."
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:321
+#: src/admin/screens/connect.js:299
 #, js-format
 msgid "Check that %s can see your site"
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:332
+#: src/admin/screens/connect.js:309
 #, js-format
 msgid "Send this first message in %s"
 msgstr ""
 
-#: src/admin/screens/connect.js:340
+#: src/admin/screens/connect.js:317
+#: src/admin/screens/overview.js:89
 msgid "Copy message"
 msgstr ""
 
-#: src/admin/screens/connect.js:345
+#: src/admin/screens/connect.js:322
 msgid "The first time, your AI asks for permission to use your site’s tools — choose “Allow”. Then come back here: the app will show as Connected."
 msgstr ""
 
-#: src/admin/screens/connect.js:349
-msgid "The first time, your AI asks for permission to use your site’s tools — choose “Allow”. The box below turns green as soon as it connects."
+#: src/admin/screens/connect.js:326
+msgid "The first time, your AI asks for permission to use your site’s tools — choose “Allow”. This page shows it as soon as your app connects."
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:373
+#: src/admin/screens/connect.js:350
 #, js-format
 msgid "Finish connecting %s"
 msgstr ""
 
-#: src/admin/screens/connect.js:382
-msgid "This site runs on your computer and uses a development security certificate. Make sure the \"env\" section of your configuration also contains this line, then restart the app:"
+#: src/admin/screens/connect.js:359
+msgid "Still not working? Start over, then revoke the old one under Connections."
 msgstr ""
 
-#: src/admin/screens/connect.js:394
-msgid "Still not working? Create a fresh connection and follow the steps again — the old one can be revoked under Connections."
-msgstr ""
-
-#: src/admin/screens/connect.js:401
-msgid "Close"
-msgstr ""
-
-#: src/admin/screens/connect.js:404
+#: src/admin/screens/connect.js:369
 msgid "Set it up again"
 msgstr ""
 
-#: src/admin/screens/connect.js:446
+#: src/admin/screens/connect.js:376
+msgid "Got it"
+msgstr ""
+
+#: src/admin/screens/connect.js:384
+msgid "This site runs on your computer and uses a development security certificate. Make sure the \"env\" section of your configuration also contains this line, then restart the app:"
+msgstr ""
+
+#: src/admin/screens/connect.js:436
+#: src/admin/screens/connections.js:85
 msgid "Access level"
 msgstr ""
 
-#: src/admin/screens/connect.js:464
-msgid "Recommended"
-msgstr ""
-
-#: src/admin/screens/connect.js:483
+#: src/admin/screens/connect.js:461
 msgid "Drafts only (safest)"
 msgstr ""
 
-#: src/admin/screens/connect.js:486
-msgid "The AI can create and edit drafts, but cannot publish, delete, or change anything visitors already see. You review and publish."
+#: src/admin/screens/connect.js:464
+msgid "The AI prepares drafts. You review and publish them."
 msgstr ""
 
-#: src/admin/screens/connect.js:490
-msgid "The AI can publish and delete directly. Deleted items go to the trash, and you can undo changes from the Activity screen."
+#: src/admin/screens/connect.js:468
+msgid "The AI can change what visitors see. Deleted posts go to the trash, and you can undo most changes under Activity."
 msgstr ""
 
-#: src/admin/screens/connect.js:505
+#: src/admin/screens/connect.js:481
 msgid "Connection name"
 msgstr ""
 
-#: src/admin/screens/connect.js:506
+#: src/admin/screens/connect.js:482
 msgid "Helps you recognise it later, e.g. “Claude on my laptop”."
 msgstr ""
 
-#. translators: %s: user display name
-#: src/admin/screens/connect.js:517
-#, js-format
-msgid "The AI will act as you (%s) with at most Editor-level access, even if you are an administrator. It can never manage plugins, themes, users or settings."
-msgstr ""
-
-#: src/admin/screens/connect.js:537
-#: src/admin/screens/connect.js:886
+#: src/admin/screens/connect.js:502
+#: src/admin/screens/connect.js:869
 msgid "Back"
 msgstr ""
 
-#: src/admin/screens/connect.js:545
+#: src/admin/screens/connect.js:510
 msgid "Create connection"
 msgstr ""
 
-#: src/admin/screens/connect.js:585
-msgid "Waiting for your AI app to connect…"
+#. translators: %s: app name
+#: src/admin/screens/connect.js:519
+#, js-format
+msgid "What %s can do"
 msgstr ""
 
-#: src/admin/screens/connect.js:591
-msgid "Finish the steps above and send the first message. This page updates by itself."
-msgstr ""
-
-#: src/admin/screens/connect.js:607
-msgid "Connected! Your AI can now work on your site."
-msgstr ""
-
-#: src/admin/screens/connect.js:612
-msgid "Try asking it:"
-msgstr ""
-
-#: src/admin/screens/connect.js:622
-msgid "Tip: many apps also offer ready-made tasks from your site, such as “Write a blog post” or “SEO check-up” — look in the “+” or / menu."
-msgstr ""
-
-#: src/admin/screens/connect.js:629
-msgid "Connect another app"
-msgstr ""
-
-#: src/admin/screens/connect.js:661
-msgid "Command"
-msgstr ""
-
-#: src/admin/screens/connect.js:669
-msgid "Your connection key is shown only once. It is already included below — copy it now if you need it elsewhere. Treat it like a password."
-msgstr ""
-
-#: src/admin/screens/connect.js:676
-msgid "Connection key"
+#. translators: %s: user display name
+#: src/admin/screens/connect.js:527
+#, js-format
+msgid "It acts as you (%s), with Editor-level access at most, even if you are an administrator."
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:691
-#: src/admin/screens/connect.js:828
+#: src/admin/screens/connect.js:584
+#, js-format
+msgid "%s is connected"
+msgstr ""
+
+#. translators: %s: app name
+#: src/admin/screens/connect.js:589
+#, js-format
+msgid "Waiting for %s…"
+msgstr ""
+
+#: src/admin/screens/connect.js:595
+msgid "It can now work on your site. Try asking:"
+msgstr ""
+
+#: src/admin/screens/connect.js:599
+msgid "Follow the steps and send the first message. This updates by itself."
+msgstr ""
+
+#: src/admin/screens/connect.js:617
+msgid "Done"
+msgstr ""
+
+#: src/admin/screens/connect.js:620
+msgid "Connect another"
+msgstr ""
+
+#: src/admin/screens/connect.js:651
+msgid "Command"
+msgstr ""
+
+#. translators: %s: app name
+#: src/admin/screens/connect.js:668
+#: src/admin/screens/connect.js:817
 #, js-format
 msgid "Add your site to %s"
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:700
+#: src/admin/screens/connect.js:677
 #, js-format
 msgid "Add to %s"
 msgstr ""
 
-#: src/admin/screens/connect.js:705
+#: src/admin/screens/connect.js:682
 msgid "Opens the app and asks you to confirm."
 msgstr ""
 
-#: src/admin/screens/connect.js:730
+#: src/admin/screens/connect.js:706
+msgid "This includes your connection key, which is shown only once. Treat it like a password."
+msgstr ""
+
+#: src/admin/screens/connect.js:714
 msgid "Manual setup details"
 msgstr ""
 
-#: src/admin/screens/connect.js:733
+#: src/admin/screens/connect.js:717
 msgid "Server URL (Streamable HTTP)"
 msgstr ""
 
-#: src/admin/screens/connect.js:740
+#: src/admin/screens/connect.js:724
+#: src/admin/screens/connections.js:95
+msgid "Connection key"
+msgstr ""
+
+#: src/admin/screens/connect.js:728
 msgid "Header"
 msgstr ""
 
-#: src/admin/screens/connect.js:744
+#: src/admin/screens/connect.js:732
 msgid "If your server strips the Authorization header, send the key as “X-VIAGENT-Key” instead."
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:759
+#: src/admin/screens/connect.js:747
 #, js-format
 msgid "%s MCP documentation"
 msgstr ""
 
-#: src/admin/screens/connect.js:767
+#: src/admin/screens/connect.js:755
 msgid "Because this site runs on your computer, the configuration includes a line that lets the bridge accept its local security certificate. Live sites don’t need it."
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:815
+#: src/admin/screens/connect.js:805
 #, js-format
 msgid "This site runs on your computer, so %s (which runs in the cloud) cannot reach it. Publish the site or use a Studio preview or tunnel first — or connect an app on this computer instead, such as Claude Code, Claude Desktop or Cursor."
 msgstr ""
 
-#: src/admin/screens/connect.js:833
+#: src/admin/screens/connect.js:822
 msgid "Your connector URL"
 msgstr ""
 
-#: src/admin/screens/connect.js:844
+#: src/admin/screens/connect.js:833
 msgid "No key needed: you’ll sign in to WordPress and choose what the app may do. You can disconnect it any time."
 msgstr ""
 
 #. translators: %s: app name
-#: src/admin/screens/connect.js:865
+#: src/admin/screens/connect.js:854
 #, js-format
 msgid "%s’s official setup guide"
+msgstr ""
+
+#: src/admin/screens/connect.js:912
+msgid "Choose your app"
+msgstr ""
+
+#: src/admin/screens/connect.js:914
+msgid "Choose what it can do"
+msgstr ""
+
+#: src/admin/screens/connect.js:915
+msgid "Connect"
 msgstr ""
 
 #: src/admin/screens/connect.js:919
@@ -2366,400 +2614,467 @@ msgid "Connect %s"
 msgstr ""
 
 #. translators: %s: relative time
-#: src/admin/screens/connections.js:28
-#: src/admin/screens/overview.js:238
+#: src/admin/screens/connections.js:49
 #, js-format
 msgid "Active %s"
 msgstr ""
 
-#: src/admin/screens/connections.js:37
-#: src/admin/screens/overview.js:246
-msgid "Not connected yet"
-msgstr ""
-
-#: src/admin/screens/connections.js:39
-msgid "How to finish"
-msgstr ""
-
-#: src/admin/screens/connections.js:89
-msgid "AI apps that can access your site. Revoke any of them at any time — they are disconnected immediately."
-msgstr ""
-
-#: src/admin/screens/connections.js:109
-msgid "No AI apps connected yet"
-msgstr ""
-
-#: src/admin/screens/connections.js:111
-msgid "Connect Claude, ChatGPT, Cursor or another AI app in about a minute."
-msgstr ""
-
-#: src/admin/screens/connections.js:141
-msgid "Signed in with WordPress"
-msgstr ""
-
-#: src/admin/screens/connections.js:145
-msgid "Connected with a key"
-msgstr ""
-
-#. translators: %s: user name
-#: src/admin/screens/connections.js:152
+#. translators: %s: connection name
+#: src/admin/screens/connections.js:70
 #, js-format
-msgid "acts as %s"
+msgid "Revoke %s"
 msgstr ""
 
-#: src/admin/screens/connections.js:172
-msgid "Drafts only"
-msgstr ""
-
-#: src/admin/screens/connections.js:180
-msgid "Compact"
-msgstr ""
-
-#: src/admin/screens/connections.js:195
+#: src/admin/screens/connections.js:75
 msgid "Revoke"
 msgstr ""
 
-#: src/admin/screens/connections.js:205
-msgid "Revoke this connection?"
+#: src/admin/screens/connections.js:87
+msgid "Acts as"
+msgstr ""
+
+#: src/admin/screens/connections.js:89
+msgid "Signed in with"
+msgstr ""
+
+#: src/admin/screens/connections.js:92
+msgid "WordPress account"
+msgstr ""
+
+#: src/admin/screens/connections.js:104
+msgid "Added"
+msgstr ""
+
+#: src/admin/screens/connections.js:115
+msgid "Tool list"
+msgstr ""
+
+#: src/admin/screens/connections.js:116
+msgid "Compact"
 msgstr ""
 
 #. translators: %s: connection name
-#: src/admin/screens/connections.js:212
+#: src/admin/screens/connections.js:159
 #, js-format
-msgid "“%s” will immediately lose access to your site. You can create a new connection later."
+msgid "%s no longer has access."
 msgstr ""
 
-#: src/admin/screens/connections.js:233
+#: src/admin/screens/connections.js:171
+msgid "AI apps that can access your site. Revoke one and it’s disconnected immediately."
+msgstr ""
+
+#: src/admin/screens/connections.js:188
+msgid "No AI apps connected yet"
+msgstr ""
+
+#: src/admin/screens/connections.js:190
+msgid "Connect Claude, ChatGPT, Cursor or another AI app in about a minute."
+msgstr ""
+
+#: src/admin/screens/connections.js:199
+msgid "Choose an app"
+msgstr ""
+
+#. translators: %s: connection name
+#: src/admin/screens/connections.js:231
+#, js-format
+msgid "Revoke %s?"
+msgstr ""
+
+#: src/admin/screens/connections.js:234
 msgid "Revoke access"
 msgstr ""
 
+#: src/admin/screens/connections.js:251
+msgid "It loses access to your site immediately. Everything it made stays, and you can connect it again later."
+msgstr ""
+
+#: src/admin/screens/overview.js:26
+msgid "Look around my site and suggest three things you could help me with."
+msgstr ""
+
+#: src/admin/screens/overview.js:30
+msgid "Write a blog post about [topic] in the style of my other posts. Save it as a draft."
+msgstr ""
+
+#: src/admin/screens/overview.js:34
+msgid "Read my [page name] page and suggest improvements. Don’t change anything yet."
+msgstr ""
+
+#: src/admin/screens/overview.js:38
+msgid "Find pages with weak or missing SEO and tell me which to fix first."
+msgstr ""
+
+#: src/admin/screens/overview.js:42
+msgid "Find images without alt text and write descriptions for them."
+msgstr ""
+
+#: src/admin/screens/overview.js:46
+msgid "Look at what I’ve published and plan my next four weeks of posts."
+msgstr ""
+
+#: src/admin/screens/overview.js:50
+msgid "Go through the comments waiting for approval and draft replies."
+msgstr ""
+
 #: src/admin/screens/overview.js:54
-msgid "AI access is paused. Connected apps can’t reach your site."
+msgid "How is my store doing? Include sales, open orders and low stock."
 msgstr ""
 
-#. translators: %s: connection name
-#: src/admin/screens/overview.js:68
+#: src/admin/screens/overview.js:58
+msgid "Add a draft product: [name, price and a short description]."
+msgstr ""
+
+#. translators: 1: site name, 2: what to do
+#: src/admin/screens/overview.js:70
 #, js-format
-msgid "%s is set up but hasn’t connected yet."
+msgid "Use the tools from my WordPress site “%1$s”. %2$s"
 msgstr ""
 
-#: src/admin/screens/overview.js:71
-msgid "Show me how"
+#: src/admin/screens/overview.js:77
+msgid "Copied. Paste it into your AI app."
 msgstr ""
 
-#: src/admin/screens/overview.js:85
-msgid "Fix it"
+#. translators: %s: app name
+#: src/admin/screens/overview.js:105
+#, js-format
+msgid "%s is working on your site"
 msgstr ""
 
-#: src/admin/screens/overview.js:92
-msgid "Permanent deletion is allowed — AI apps can delete things that can’t be undone."
-msgstr ""
-
-#: src/admin/screens/overview.js:96
-msgid "Review"
-msgstr ""
-
-#: src/admin/screens/overview.js:102
-msgid "No AI apps are connected yet"
-msgstr ""
-
-#. translators: %d: number of connected apps
-#: src/admin/screens/overview.js:106
+#. translators: %d: number of apps
+#: src/admin/screens/overview.js:112
 #, js-format
 msgid "%d AI app is working on your site"
 msgid_plural "%d AI apps are working on your site"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/admin/screens/overview.js:127
-msgid "Paused"
-msgstr ""
-
-#. translators: %s: relative time
-#: src/admin/screens/overview.js:137
+#. translators: %d: number of connected apps
+#: src/admin/screens/overview.js:124
 #, js-format
-msgid "Last activity %s. Every change is logged and can be undone."
+msgid "%d AI app can work on your site"
+msgid_plural "%d AI apps can work on your site"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/admin/screens/overview.js:133
+msgid "No AI apps are connected yet"
 msgstr ""
 
-#: src/admin/screens/overview.js:143
-msgid "Connect Claude, ChatGPT, Cursor or another AI app in about a minute. Every change it makes is logged and can be undone."
+#: src/admin/screens/overview.js:138
+msgid "Connected apps can’t reach your site until you switch access back on."
 msgstr ""
 
-#: src/admin/screens/overview.js:168
-msgid "Resume AI access"
+#: src/admin/screens/overview.js:144
+msgid "Changes show up below as they happen."
 msgstr ""
 
-#: src/admin/screens/overview.js:169
-msgid "Pause AI access"
+#. translators: %s: relative time, e.g. "2 days ago"
+#: src/admin/screens/overview.js:157
+#, js-format
+msgid "Last activity %s."
 msgstr ""
 
-#: src/admin/screens/overview.js:177
+#: src/admin/screens/overview.js:161
+msgid "It takes about a minute. Everything an app does is logged here, and you can undo content changes."
+msgstr ""
+
+#. translators: %s: connection name
+#: src/admin/screens/overview.js:212
+#, js-format
+msgid "%s is set up but hasn’t connected yet."
+msgstr ""
+
+#: src/admin/screens/overview.js:229
+msgid "How to fix it"
+msgstr ""
+
+#: src/admin/screens/overview.js:236
+msgid "Permanent deletion is allowed. AI apps can delete things you can’t get back."
+msgstr ""
+
+#: src/admin/screens/overview.js:240
+msgid "Review"
+msgstr ""
+
+#: src/admin/screens/overview.js:267
 msgid "Needs your attention"
 msgstr ""
 
-#: src/admin/screens/overview.js:204
-msgid "Connected apps"
-msgstr ""
-
-#: src/admin/screens/overview.js:209
-msgid "Manage"
-msgstr ""
-
-#: src/admin/screens/overview.js:216
-msgid "Nothing connected yet."
-msgstr ""
-
-#: src/admin/screens/overview.js:266
+#: src/admin/screens/overview.js:284
 msgid "Recent changes"
 msgstr ""
 
-#: src/admin/screens/overview.js:271
+#: src/admin/screens/overview.js:290
 msgid "View all"
 msgstr ""
 
-#: src/admin/screens/overview.js:278
-msgid "When an AI app changes something, it shows up here — with an Undo button."
+#: src/admin/screens/overview.js:297
+msgid "When an AI app changes something, it shows up here with an Undo button."
 msgstr ""
 
-#: src/admin/screens/overview.js:330
-msgid "Ready-made tasks your AI can do"
+#: src/admin/screens/overview.js:314
+msgid "Things to ask for"
 msgstr ""
 
-#: src/admin/screens/overview.js:336
-msgid "Find them in your AI app’s “+” or / menu — or just ask in your own words."
+#: src/admin/screens/overview.js:316
+msgid "Click one to copy it, then paste it into your AI app."
 msgstr ""
 
-#: src/admin/screens/overview.js:348
-#: src/admin/screens/tools.js:272
-msgid "All tools"
+#: src/admin/screens/overview.js:338
+msgid "Show fewer"
 msgstr ""
 
-#: src/admin/screens/settings.js:23
+#. translators: %d: number of tasks
+#: src/admin/screens/overview.js:341
+#, js-format
+msgid "Show all %d"
+msgstr ""
+
+#: src/admin/screens/settings.js:22
 msgid "OK"
 msgstr ""
 
-#: src/admin/screens/settings.js:24
+#: src/admin/screens/settings.js:23
 msgid "Note"
 msgstr ""
 
-#: src/admin/screens/settings.js:25
+#: src/admin/screens/settings.js:24
 msgid "Check"
 msgstr ""
 
-#: src/admin/screens/settings.js:26
+#: src/admin/screens/settings.js:25
 msgid "Problem"
 msgstr ""
 
-#: src/admin/screens/settings.js:50
-#: src/admin/screens/settings.js:75
+#: src/admin/screens/settings.js:49
+#: src/admin/screens/settings.js:74
 msgid "Connection URL"
 msgstr ""
 
-#: src/admin/screens/settings.js:52
+#: src/admin/screens/settings.js:51
 msgid "The connection URL is online and requires a key."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: src/admin/screens/settings.js:58
+#: src/admin/screens/settings.js:57
 #, js-format
 msgid "The connection URL answered with an unexpected status (%d)."
 msgstr ""
 
-#: src/admin/screens/settings.js:66
+#: src/admin/screens/settings.js:65
 msgid "A security plugin, firewall or cache may be blocking /wp-json/. Allow requests to /wp-json/viagent/."
 msgstr ""
 
-#: src/admin/screens/settings.js:76
+#: src/admin/screens/settings.js:75
 msgid "The connection URL could not be reached."
 msgstr ""
 
-#: src/admin/screens/settings.js:80
+#: src/admin/screens/settings.js:79
 msgid "Check that the REST API is not disabled by a security plugin or firewall."
 msgstr ""
 
-#: src/admin/screens/settings.js:98
-#: src/admin/screens/settings.js:107
+#: src/admin/screens/settings.js:97
+#: src/admin/screens/settings.js:106
 msgid "Key header"
 msgstr ""
 
-#: src/admin/screens/settings.js:99
+#: src/admin/screens/settings.js:98
 msgid "Your server passes the key header through to WordPress."
 msgstr ""
 
-#: src/admin/screens/settings.js:108
+#: src/admin/screens/settings.js:107
 msgid "Your server removes the \"Authorization\" header, so apps sending the key that way are rejected. Apps can send it as \"X-VIAGENT-Key\" instead."
 msgstr ""
 
-#: src/admin/screens/settings.js:112
+#: src/admin/screens/settings.js:111
 msgid "Add this line to .htaccess above \"# BEGIN WordPress\": SetEnvIf Authorization \"(.*)\" HTTP_AUTHORIZATION=$1"
 msgstr ""
 
-#: src/admin/screens/settings.js:149
+#: src/admin/screens/settings.js:172
 msgid "Connection check"
 msgstr ""
 
-#: src/admin/screens/settings.js:157
+#: src/admin/screens/settings.js:173
+msgid "Looks for hosting problems that stop AI apps from connecting."
+msgstr ""
+
+#: src/admin/screens/settings.js:186
 msgid "Run again"
 msgstr ""
 
-#: src/admin/screens/settings.js:183
+#: src/admin/screens/settings.js:219
 msgid "How to fix:"
 msgstr ""
 
-#: src/admin/screens/settings.js:216
-msgid "Safety switches that apply to every connected AI app."
+#: src/admin/screens/settings.js:248
+msgid "These apply to every connected AI app."
 msgstr ""
 
-#: src/admin/screens/settings.js:231
+#: src/admin/screens/settings.js:261
 msgid "Safety"
 msgstr ""
 
-#: src/admin/screens/settings.js:236
+#: src/admin/screens/settings.js:262
+msgid "Stop all AI access, or decide whether deleted content can be recovered."
+msgstr ""
+
+#: src/admin/screens/settings.js:270
 msgid "Pause all AI access"
 msgstr ""
 
-#: src/admin/screens/settings.js:237
-msgid "Instantly blocks every connected app. Turn it off to resume — connections are kept."
+#: src/admin/screens/settings.js:271
+msgid "Instantly blocks every connected app. Connections are kept, so you can resume any time."
 msgstr ""
 
-#: src/admin/screens/settings.js:251
+#: src/admin/screens/settings.js:287
 msgid "Allow permanent deletion"
 msgstr ""
 
-#: src/admin/screens/settings.js:255
-msgid "Off (recommended): deleted posts go to the trash and media cannot be deleted. On: AI apps with delete access can skip the trash and delete media — this cannot be undone."
+#: src/admin/screens/settings.js:290
+msgid "On: AI apps with delete access can skip the trash and delete media. This can’t be undone."
 msgstr ""
 
-#: src/admin/screens/settings.js:268
-msgid "Permanent deletion is on. AI apps with delete access can remove things that cannot be undone."
+#: src/admin/screens/settings.js:294
+msgid "Off (recommended): deleted posts go to the trash, and media can’t be deleted."
 msgstr ""
 
-#: src/admin/screens/settings.js:280
-msgid "Advanced"
-msgstr ""
-
-#: src/admin/screens/settings.js:285
-msgid "Compact tool list for all apps"
-msgstr ""
-
-#: src/admin/screens/settings.js:289
-msgid "Shows AI apps 3 tools that look up the others, instead of the full list. Useful for apps or small models that struggle with many tools. Apps with a known tool limit, like Cursor, use this automatically when needed."
-msgstr ""
-
-#: src/admin/screens/settings.js:300
-msgid "Delete all Viagent data when the plugin is deleted"
-msgstr ""
-
-#: src/admin/screens/settings.js:304
-msgid "Removes connections, activity history and settings when you delete the plugin from the Plugins screen. Deactivating the plugin never deletes anything."
-msgstr ""
-
-#: src/admin/screens/settings.js:318
+#: src/admin/screens/settings.js:311
 msgid "Connection details"
 msgstr ""
 
-#: src/admin/screens/settings.js:322
+#: src/admin/screens/settings.js:312
+msgid "For setting up an app by hand."
+msgstr ""
+
+#: src/admin/screens/settings.js:319
 msgid "MCP server URL (Streamable HTTP)"
 msgstr ""
 
-#: src/admin/screens/settings.js:329
+#: src/admin/screens/settings.js:324
 msgid "Apps authenticate with a connection key (Authorization: Bearer …), or with a WordPress Application Password."
 msgstr ""
 
-#: src/admin/screens/settings.js:339
+#: src/admin/screens/settings.js:333
 msgid "Integrations"
 msgstr ""
 
-#: src/admin/screens/settings.js:343
+#: src/admin/screens/settings.js:334
 msgid "Extra tools appear automatically when these plugins are active. Manage them under Tools."
 msgstr ""
 
-#: src/admin/screens/settings.js:354
+#: src/admin/screens/settings.js:348
 msgid "Active"
 msgstr ""
 
-#: src/admin/screens/settings.js:358
+#: src/admin/screens/settings.js:349
 msgid "Not active"
 msgstr ""
 
+#: src/admin/screens/settings.js:357
+msgid "Advanced"
+msgstr ""
+
+#: src/admin/screens/settings.js:358
+msgid "Most sites can leave these off."
+msgstr ""
+
+#: src/admin/screens/settings.js:366
+msgid "Compact tool list for all apps"
+msgstr ""
+
+#: src/admin/screens/settings.js:370
+msgid "Shows AI apps 3 tools that look up the others, instead of the full list. Useful for apps or small models that struggle with many tools. Apps with a known tool limit, like Cursor, use this automatically when needed."
+msgstr ""
+
+#: src/admin/screens/settings.js:384
+msgid "Delete all Viagent data when the plugin is deleted"
+msgstr ""
+
+#: src/admin/screens/settings.js:388
+msgid "Removes connections, activity history and settings when you delete the plugin from the Plugins screen. Deactivating the plugin never deletes anything."
+msgstr ""
+
+#: src/admin/screens/tools.js:15
+msgid "All"
+msgstr ""
+
+#: src/admin/screens/tools.js:16
+msgid "On"
+msgstr ""
+
+#: src/admin/screens/tools.js:17
+msgid "Off"
+msgstr ""
+
+#: src/admin/screens/tools.js:23
+msgid "For every connection"
+msgstr ""
+
 #. translators: %s: access level
-#: src/admin/screens/tools.js:31
+#: src/admin/screens/tools.js:26
 #, js-format
-msgid "Access: %s"
+msgid "Needs “%s” access"
 msgstr ""
 
-#: src/admin/screens/tools.js:37
-msgid "Makes changes"
+#. translators: 1: who can use it, 2: plugin namespace
+#: src/admin/screens/tools.js:32
+#, js-format
+msgid "%1$s, added by %2$s"
 msgstr ""
 
-#: src/admin/screens/tools.js:42
+#: src/admin/screens/tools.js:66
+msgid "Ready-made tasks"
+msgstr ""
+
+#: src/admin/screens/tools.js:67
+msgid "Shortcuts your AI app can offer in its “+” or / menu. Each appears only when the connection has the tools it needs."
+msgstr ""
+
+#: src/admin/screens/tools.js:78
+msgid "Needs tools that are off or missing"
+msgstr ""
+
+#: src/admin/screens/tools.js:94
 msgid "Can delete"
 msgstr ""
 
-#. translators: %s: plugin namespace
-#: src/admin/screens/tools.js:49
-#, js-format
-msgid "From: %s"
+#: src/admin/screens/tools.js:98
+msgid "Makes changes"
 msgstr ""
 
 #. translators: %s: tool name
-#. translators: %s: task name
-#: src/admin/screens/tools.js:63
-#: src/admin/screens/tools.js:158
+#: src/admin/screens/tools.js:113
 #, js-format
 msgid "Enable %s"
 msgstr ""
 
-#: src/admin/screens/tools.js:115
-msgid "Ready-made tasks"
-msgstr ""
-
-#: src/admin/screens/tools.js:117
-msgid "One-click tasks AI apps can offer, e.g. in Claude Desktop’s “+” menu or as / commands in Claude Code and VS Code. Each appears only when the connection has the tools it needs."
-msgstr ""
-
-#. translators: 1: enabled tasks, 2: total tasks
-#. translators: 1: enabled tools, 2: total tools
-#: src/admin/screens/tools.js:126
-#: src/admin/screens/tools.js:333
-#, js-format
-msgid "%1$d of %2$d on"
-msgstr ""
-
-#: src/admin/screens/tools.js:143
-msgid "Needs tools that are off or missing"
-msgstr ""
-
-#: src/admin/screens/tools.js:237
+#: src/admin/screens/tools.js:186
 msgid "Tools & permissions"
 msgstr ""
 
-#: src/admin/screens/tools.js:238
-msgid "Tools are the actions AI apps can take. Each connection only sees the tools its access level allows — switch a tool off here to hide it from every app."
+#: src/admin/screens/tools.js:187
+msgid "Tools are the actions AI apps can take. Each connection only gets the tools its access level allows. Switch one off to hide it from every app."
 msgstr ""
 
-#: src/admin/screens/tools.js:256
-msgid "Search tools"
-msgstr ""
-
-#: src/admin/screens/tools.js:257
-msgid "Search tools, e.g. “media” or “publish”"
-msgstr ""
-
-#: src/admin/screens/tools.js:276
-msgid "Switched on"
-msgstr ""
-
-#: src/admin/screens/tools.js:280
-msgid "Switched off"
+#: src/admin/screens/tools.js:207
+msgid "Tool groups"
 msgstr ""
 
 #. translators: 1: enabled tools, 2: total tools
-#: src/admin/screens/tools.js:289
+#: src/admin/screens/tools.js:227
 #, js-format
-msgid "%1$d of %2$d tools on"
+msgid "%1$d of %2$d"
 msgstr ""
 
-#: src/admin/screens/tools.js:302
-msgid "No tools match your search."
+#: src/admin/screens/tools.js:242
+msgid "Search tools"
+msgstr ""
+
+#: src/admin/screens/tools.js:243
+msgid "Search all tools, e.g. “media” or “comment”"
+msgstr ""
+
+#: src/admin/screens/tools.js:261
+msgid "No tools match. Try another word or show all tools."
 msgstr ""
